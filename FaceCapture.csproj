@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{5B7D96E7-9E1C-4E25-9E90-247C494613AA}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>CameraControl</RootNamespace>
+    <AssemblyName>FaceCapture</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <StartupObject>CameraControl.Program</StartupObject>
+    <FileAlignment>512</FileAlignment>
+    <SampleProjectRoot Condition="Exists('..\sample\CSharp\CameraControl\CameraControl\CameraController.cs')">..\sample\CSharp\CameraControl\CameraControl</SampleProjectRoot>
+    <SampleProjectRoot Condition="'$(SampleProjectRoot)' == ''">C:\Users\tttin\Documents\CLARKSON UNIVERSITY\FALL 2026\Capstone Project\EDSDK_v13.20.21_Windows\sample\CSharp\CameraControl\CameraControl</SampleProjectRoot>
+    <CanonSdkRoot Condition="Exists('..\EDSDK_64\Dll\EDSDK.dll')">..</CanonSdkRoot>
+    <CanonSdkRoot Condition="'$(CanonSdkRoot)' == ''">C:\Users\tttin\Documents\CLARKSON UNIVERSITY\FALL 2026\Capstone Project\EDSDK_v13.20.21_Windows</CanonSdkRoot>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(SampleProjectRoot)\ActionEvent.cs" Link="Canon\ActionEvent.cs" />
+    <Compile Include="$(SampleProjectRoot)\ActionListener.cs" Link="Canon\ActionListener.cs" />
+    <Compile Include="$(SampleProjectRoot)\ActionSource.cs" Link="Canon\ActionSource.cs" />
+    <Compile Include="$(SampleProjectRoot)\CameraController.cs" Link="Canon\CameraController.cs" />
+    <Compile Include="$(SampleProjectRoot)\CameraEvent.cs" Link="Canon\CameraEvent.cs" />
+    <Compile Include="$(SampleProjectRoot)\CameraEventListener.cs" Link="Canon\CameraEventListener.cs" />
+    <Compile Include="$(SampleProjectRoot)\CameraModel.cs" Link="Canon\CameraModel.cs" />
+    <Compile Include="$(SampleProjectRoot)\CommandProcessor.cs" Link="Canon\CommandProcessor.cs" />
+    <Compile Include="$(SampleProjectRoot)\EDSDK.cs" Link="Canon\EDSDK.cs" />
+    <Compile Include="$(SampleProjectRoot)\Observer.cs" Link="Canon\Observer.cs" />
+    <Compile Include="$(SampleProjectRoot)\Property\EvfPictureBox.cs" Link="Canon\EvfPictureBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="$(SampleProjectRoot)\Command\**\*.cs" Exclude="$(SampleProjectRoot)\Command\OpenSessionCommand.cs" Link="Canon\Command\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="CanonOverrides\OpenSessionCommand.cs" Link="Canon\Command\OpenSessionCommand.cs" />
+    <Compile Include="FaceCaptureForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FaceCaptureProgram.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="CopyCanonNativeLibraries" AfterTargets="Build">
+    <Copy SourceFiles="$(CanonSdkRoot)\EDSDK_64\Dll\EDSDK.dll;$(CanonSdkRoot)\EDSDK_64\Dll\EdsImage.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
