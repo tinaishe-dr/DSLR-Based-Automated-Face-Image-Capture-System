@@ -7,3 +7,7 @@ Development follows the project Gantt chart through small, reviewable pull reque
 ## Current capture behavior
 
 PR #2 adds a **Take Photo** control. Each photo is transferred to the PC and saved in `%LOCALAPPDATA%\FaceCapture\Downloads`. This application-owned location avoids protected user folders while subject-specific folders and biometric image naming are still pending a later PR.
+
+## Storage folder
+
+Use **Change Storage Folder** in the app to select a writable location for captured photos. Face Capture remembers the selected folder for future sessions and verifies that it can write there before accepting the change.

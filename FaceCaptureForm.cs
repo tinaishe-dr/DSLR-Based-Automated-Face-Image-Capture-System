@@ -13,6 +13,7 @@ namespace CameraControl
         private readonly Label _cameraLabel = new Label();
         private readonly Label _downloadFolderLabel = new Label();
         private readonly Button _captureButton = new Button();
+        private readonly Button _changeStorageButton = new Button();
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private bool _captureInProgress;
 
@@ -85,7 +86,7 @@ namespace CameraControl
             Panel capturePanel = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 86,
+                Height = 92,
                 BackColor = Color.FromArgb(15, 23, 42),
                 Padding = new Padding(28, 12, 28, 12)
             };
@@ -106,14 +107,30 @@ namespace CameraControl
             _downloadFolderLabel.AutoEllipsis = true;
             _downloadFolderLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             _downloadFolderLabel.Left = 232;
-            _downloadFolderLabel.Top = 18;
-            _downloadFolderLabel.Height = 46;
+            _downloadFolderLabel.Top = 7;
+            _downloadFolderLabel.Height = 24;
             _downloadFolderLabel.TextAlign = ContentAlignment.MiddleLeft;
             _downloadFolderLabel.ForeColor = Color.FromArgb(203, 213, 225);
-            _downloadFolderLabel.Text = "Downloads: " + CaptureStorage.DownloadFolder;
+            _downloadFolderLabel.Font = new Font("Segoe UI", 8.75F);
+            UpdateDownloadFolderLabel();
+
+            _changeStorageButton.Text = "CHANGE STORAGE FOLDER";
+            _changeStorageButton.Width = 210;
+            _changeStorageButton.Height = 32;
+            _changeStorageButton.Left = 232;
+            _changeStorageButton.Top = 42;
+            _changeStorageButton.FlatStyle = FlatStyle.Flat;
+            _changeStorageButton.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
+            _changeStorageButton.BackColor = Color.FromArgb(30, 41, 59);
+            _changeStorageButton.ForeColor = Color.FromArgb(219, 234, 254);
+            _changeStorageButton.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+            _changeStorageButton.Cursor = Cursors.Hand;
+            _changeStorageButton.Click += ChangeStorageButton_Click;
+
             capturePanel.Resize += delegate { _downloadFolderLabel.Width = capturePanel.ClientSize.Width - _downloadFolderLabel.Left - 28; };
             capturePanel.Controls.Add(_captureButton);
             capturePanel.Controls.Add(_downloadFolderLabel);
+            capturePanel.Controls.Add(_changeStorageButton);
 
             _statusLabel.Dock = DockStyle.Bottom;
             _statusLabel.Height = 56;
@@ -160,6 +177,7 @@ namespace CameraControl
 
             _captureInProgress = true;
             _captureButton.Enabled = false;
+            _changeStorageButton.Enabled = false;
             _captureTimeoutTimer.Start();
             SetStatus("Capturing photo…", Color.FromArgb(191, 219, 254));
             _actionSource.FireEvent(ActionEvent.Command.TAKE_PICTURE, IntPtr.Zero);
@@ -208,6 +226,7 @@ namespace CameraControl
                     _cameraLabel.Text = "● CAMERA DISCONNECTED";
                     _cameraLabel.ForeColor = Color.FromArgb(248, 113, 113);
                     _captureButton.Enabled = false;
+                    _changeStorageButton.Enabled = true;
                     SetStatus("Camera disconnected. Reconnect it and restart Face Capture.", Color.FromArgb(248, 113, 113));
                     break;
             }
@@ -242,6 +261,7 @@ namespace CameraControl
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
             _captureButton.Enabled = true;
+            _changeStorageButton.Enabled = true;
             SetStatus(text, color);
         }
 
@@ -255,9 +275,41 @@ namespace CameraControl
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
             _captureButton.Enabled = true;
+            _changeStorageButton.Enabled = true;
             SetStatus(
                 "The camera captured an image but did not send a file to this PC. The photo may be on the SD card; try again after checking the connection.",
                 Color.FromArgb(248, 113, 113));
+        }
+
+        private void ChangeStorageButton_Click(object sender, EventArgs e)
+        {
+            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+            {
+                dialog.Description = "Choose where Face Capture should save photos";
+                dialog.SelectedPath = CaptureStorage.DownloadFolder;
+                dialog.ShowNewFolderButton = true;
+
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                string configuredFolder;
+                string errorMessage;
+                if (!CaptureStorage.TrySetDownloadFolder(dialog.SelectedPath, out configuredFolder, out errorMessage))
+                {
+                    SetStatus(errorMessage, Color.FromArgb(248, 113, 113));
+                    return;
+                }
+
+                UpdateDownloadFolderLabel();
+                SetStatus("Photos will now save to: " + configuredFolder, Color.FromArgb(74, 222, 128));
+            }
+        }
+
+        private void UpdateDownloadFolderLabel()
+        {
+            _downloadFolderLabel.Text = "Storage folder: " + CaptureStorage.DownloadFolder;
         }
     }
 }
