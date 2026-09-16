@@ -66,20 +66,20 @@ namespace CameraControl
             {
                 Dock = DockStyle.Top,
                 Height = 78,
-                Text = "The barcode was accepted, but the Canon camera is not ready yet. Turn it on, connect it by USB, and close EOS Utility or any other camera program before trying again.",
+                Text = "The barcode was accepted, but the Camera is not ready yet. Turn it on and connect it by USB before trying again.",
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI", 10.5F),
                 ForeColor = Color.FromArgb(203, 213, 225)
             };
-            Label errorLabel = new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 28,
-                Text = "Camera connection code: 0x" + error.ToString("X8"),
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 8.5F),
-                ForeColor = Color.FromArgb(148, 163, 184)
-            };
+            //Label errorLabel = new Label
+            //{
+            //    Dock = DockStyle.Top,
+            //    Height = 28,
+            //    Text = "Camera connection code: 0x" + error.ToString("X8"),
+            //    TextAlign = ContentAlignment.MiddleCenter,
+            //    Font = new Font("Segoe UI", 8.5F),
+            //    ForeColor = Color.FromArgb(148, 163, 184)
+            //};
             Button retryButton = new Button
             {
                 Dock = DockStyle.Top,
@@ -110,7 +110,7 @@ namespace CameraControl
 
             content.Controls.Add(scanAnotherBarcodeButton);
             content.Controls.Add(retryButton);
-            content.Controls.Add(errorLabel);
+            //content.Controls.Add(errorLabel);
             content.Controls.Add(message);
             content.Controls.Add(heading);
 

@@ -50,7 +50,7 @@ namespace CameraControl
             Label subtitle = new Label
             {
                 AutoSize = true,
-                Text = "Session: " + _sessionBarcode + " • Remote capture and live view • Canon EOS 70D",
+                Text = "Session: " + _sessionBarcode + " • Canon EOS 70D",
                 Font = new Font("Segoe UI", 10F),
                 ForeColor = Color.FromArgb(191, 219, 254),
                 Location = new Point(29, 54)
@@ -116,7 +116,7 @@ namespace CameraControl
             _downloadFolderLabel.Font = new Font("Segoe UI", 8.75F);
             UpdateDownloadFolderLabel();
 
-            _changeStorageButton.Text = "CHANGE STORAGE FOLDER";
+            _changeStorageButton.Text = "CHANGE FOLDER";
             _changeStorageButton.Width = 210;
             _changeStorageButton.Height = 32;
             _changeStorageButton.Left = 232;
@@ -203,9 +203,9 @@ namespace CameraControl
                     FinishCapture("The camera is busy. Please try the capture again.", Color.FromArgb(251, 191, 36));
                     break;
 
-                case CameraEvent.Type.ERROR:
-                    FinishCapture("Camera error 0x" + e.GetArg().ToInt64().ToString("X") + ". Check the camera and download folder, then try again.", Color.FromArgb(248, 113, 113));
-                    break;
+                //case CameraEvent.Type.ERROR:
+                //    FinishCapture("Camera error 0x" + e.GetArg().ToInt64().ToString("X") + ". Check the camera and download folder, then try again.", Color.FromArgb(248, 113, 113));
+                //    break;
 
                 case CameraEvent.Type.DOWNLOAD_START:
                     _captureTimeoutTimer.Stop();
@@ -229,7 +229,7 @@ namespace CameraControl
                     _cameraLabel.ForeColor = Color.FromArgb(248, 113, 113);
                     _captureButton.Enabled = false;
                     _changeStorageButton.Enabled = true;
-                    SetStatus("Camera disconnected. Reconnect it and restart Face Capture.", Color.FromArgb(248, 113, 113));
+                    SetStatus("Camera disconnected. Reconnect it to continue.", Color.FromArgb(248, 113, 113));
                     break;
             }
         }

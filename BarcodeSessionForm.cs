@@ -70,15 +70,15 @@ namespace CameraControl
                 Font = new Font("Segoe UI Semibold", 18F, FontStyle.Bold),
                 ForeColor = Color.White
             };
-            Label instruction = new Label
-            {
-                Dock = DockStyle.Top,
-                Height = 38,
-                Text = "Aim the connected barcode scanner at the subject barcode.",
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 10.5F),
-                ForeColor = Color.FromArgb(203, 213, 225)
-            };
+            //Label instruction = new Label
+            //{
+            //    Dock = DockStyle.Top,
+            //    Height = 38,
+            //    Text = "Aim the connected barcode scanner at the subject barcode.",
+            //    TextAlign = ContentAlignment.MiddleCenter,
+            //    Font = new Font("Segoe UI", 10.5F),
+            //    ForeColor = Color.FromArgb(203, 213, 225)
+            //};
             _barcodeTextBox.Dock = DockStyle.Top;
             _barcodeTextBox.Height = 48;
             _barcodeTextBox.MaxLength = 128;
@@ -111,7 +111,7 @@ namespace CameraControl
             content.Controls.Add(_statusLabel);
             content.Controls.Add(_startButton);
             content.Controls.Add(_barcodeTextBox);
-            content.Controls.Add(instruction);
+            //content.Controls.Add(instruction);
             content.Controls.Add(heading);
 
             Controls.Add(content);
