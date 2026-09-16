@@ -55,8 +55,11 @@
     <Compile Include="$(SampleProjectRoot)\Property\EvfPictureBox.cs" Link="Canon\EvfPictureBox.cs">
       <SubType>Component</SubType>
     </Compile>
-    <Compile Include="$(SampleProjectRoot)\Command\**\*.cs" Exclude="$(SampleProjectRoot)\Command\OpenSessionCommand.cs" Link="Canon\Command\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(SampleProjectRoot)\Command\**\*.cs" Exclude="$(SampleProjectRoot)\Command\OpenSessionCommand.cs;$(SampleProjectRoot)\Command\DownloadCommand.cs;$(SampleProjectRoot)\Command\TakePictureCommand.cs" Link="Canon\Command\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="CanonOverrides\OpenSessionCommand.cs" Link="Canon\Command\OpenSessionCommand.cs" />
+    <Compile Include="CanonOverrides\DownloadCommand.cs" Link="Canon\Command\DownloadCommand.cs" />
+    <Compile Include="CanonOverrides\TakePictureCommand.cs" Link="Canon\Command\TakePictureCommand.cs" />
+    <Compile Include="CaptureStorage.cs" />
     <Compile Include="FaceCaptureForm.cs">
       <SubType>Form</SubType>
     </Compile>
