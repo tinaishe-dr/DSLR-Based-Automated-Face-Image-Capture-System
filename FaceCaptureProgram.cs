@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace CameraControl
@@ -9,120 +8,74 @@ namespace CameraControl
         [STAThread]
         static void Main()
         {
-            uint err = EDSDKLib.EDSDK.EdsInitializeSDK();
-            bool sdkLoaded = err == EDSDKLib.EDSDK.EDS_ERR_OK;
-            IntPtr cameraList = IntPtr.Zero;
-            IntPtr camera = IntPtr.Zero;
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
 
-            try
+            string sessionBarcode;
+            using (BarcodeSessionForm barcodeForm = new BarcodeSessionForm())
             {
-                if (err == EDSDKLib.EDSDK.EDS_ERR_OK)
-                {
-                    err = EDSDKLib.EDSDK.EdsGetCameraList(out cameraList);
-                }
+                Application.Run(barcodeForm);
+                sessionBarcode = barcodeForm.SessionBarcode;
+            }
 
-                if (err == EDSDKLib.EDSDK.EDS_ERR_OK)
-                {
-                    int count;
-                    err = EDSDKLib.EDSDK.EdsGetChildCount(cameraList, out count);
-                    if (count == 0)
-                    {
-                        err = EDSDKLib.EDSDK.EDS_ERR_DEVICE_NOT_FOUND;
-                    }
-                }
+            if (string.IsNullOrWhiteSpace(sessionBarcode))
+            {
+                return;
+            }
 
-                if (err == EDSDKLib.EDSDK.EDS_ERR_OK)
-                {
-                    err = EDSDKLib.EDSDK.EdsGetChildAtIndex(cameraList, 0, out camera);
-                }
+            StartCameraSession(sessionBarcode);
+        }
 
-                if (err == EDSDKLib.EDSDK.EDS_ERR_OK)
-                {
-                    EDSDKLib.EDSDK.EdsDeviceInfo deviceInfo;
-                    err = EDSDKLib.EDSDK.EdsGetDeviceInfo(camera, out deviceInfo);
-                    if (camera == IntPtr.Zero)
-                    {
-                        err = EDSDKLib.EDSDK.EDS_ERR_DEVICE_NOT_FOUND;
-                    }
-                }
-
-                if (cameraList != IntPtr.Zero)
-                {
-                    EDSDKLib.EDSDK.EdsRelease(cameraList);
-                    cameraList = IntPtr.Zero;
-                }
-
-                Application.EnableVisualStyles();
-                Application.SetCompatibleTextRenderingDefault(false);
-
-                if (err != EDSDKLib.EDSDK.EDS_ERR_OK)
-                {
-                    MessageBox.Show(
-                        "The Canon camera was not detected. Check that it is powered on, connected by USB, and not in use by EOS Utility or another camera program.\n\nEDSDK error: 0x" + err.ToString("X8"),
-                        "Face Capture",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    return;
-                }
-
-                CameraModel model = new CameraModel(camera);
-                CameraController controller = new CameraController(ref model);
-                GCHandle controllerHandle = GCHandle.Alloc(controller);
+        private static void StartCameraSession(string sessionBarcode)
+        {
+            bool retryRequested;
+            do
+            {
+                retryRequested = false;
+                uint error = EDSDKLib.EDSDK.EdsInitializeSDK();
+                bool sdkLoaded = error == EDSDKLib.EDSDK.EDS_ERR_OK;
 
                 try
                 {
-                    IntPtr context = GCHandle.ToIntPtr(controllerHandle);
-                    EDSDKLib.EDSDK.EdsPropertyEventHandler propertyHandler = CameraEventListener.HandlePropertyEvent;
-                    EDSDKLib.EDSDK.EdsObjectEventHandler objectHandler = CameraEventListener.HandleObjectEvent;
-                    EDSDKLib.EDSDK.EdsStateEventHandler stateHandler = CameraEventListener.HandleStateEvent;
-
-                    err = EDSDKLib.EDSDK.EdsSetPropertyEventHandler(camera, EDSDKLib.EDSDK.PropertyEvent_All, propertyHandler, context);
-                    if (err == EDSDKLib.EDSDK.EDS_ERR_OK)
+                    CameraSession session;
+                    if (sdkLoaded && CameraSession.TryOpen(out session, out error))
                     {
-                        err = EDSDKLib.EDSDK.EdsSetObjectEventHandler(camera, EDSDKLib.EDSDK.ObjectEvent_All, objectHandler, context);
-                    }
-                    if (err == EDSDKLib.EDSDK.EDS_ERR_OK)
-                    {
-                        err = EDSDKLib.EDSDK.EdsSetCameraStateEventHandler(camera, EDSDKLib.EDSDK.StateEvent_All, stateHandler, context);
-                    }
-
-                    if (err != EDSDKLib.EDSDK.EDS_ERR_OK)
-                    {
-                        MessageBox.Show("Face Capture could not subscribe to camera events. EDSDK error: 0x" + err.ToString("X8"), "Face Capture", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        using (session)
+                        {
+                            CameraController controller = session.Controller;
+                            using (FaceCaptureForm form = new FaceCaptureForm(ref controller, sessionBarcode))
+                            {
+                                IObserver observer = form;
+                                session.Model.Add(ref observer);
+                                try
+                                {
+                                    controller.Run();
+                                    Application.Run(form);
+                                }
+                                finally
+                                {
+                                    session.Model.Remove(ref observer);
+                                }
+                            }
+                        }
                         return;
                     }
 
-                    controller.Run();
-                    FaceCaptureForm form = new FaceCaptureForm(ref controller);
-                    IObserver observer = form;
-                    model.Add(ref observer);
-                    Application.Run(form);
-                    model.Remove(ref observer);
-
-                    GC.KeepAlive(propertyHandler);
-                    GC.KeepAlive(objectHandler);
-                    GC.KeepAlive(stateHandler);
+                    using (CameraUnavailableForm unavailableForm = new CameraUnavailableForm(sessionBarcode, error))
+                    {
+                        Application.Run(unavailableForm);
+                        retryRequested = unavailableForm.RetryRequested;
+                    }
                 }
                 finally
                 {
-                    controllerHandle.Free();
+                    if (sdkLoaded)
+                    {
+                        EDSDKLib.EDSDK.EdsTerminateSDK();
+                    }
                 }
             }
-            finally
-            {
-                if (cameraList != IntPtr.Zero)
-                {
-                    EDSDKLib.EDSDK.EdsRelease(cameraList);
-                }
-                if (camera != IntPtr.Zero)
-                {
-                    EDSDKLib.EDSDK.EdsRelease(camera);
-                }
-                if (sdkLoaded)
-                {
-                    EDSDKLib.EDSDK.EdsTerminateSDK();
-                }
-            }
+            while (retryRequested);
         }
     }
 }

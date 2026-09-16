@@ -61,6 +61,13 @@
     <Compile Include="CanonOverrides\TakePictureCommand.cs" Link="Canon\Command\TakePictureCommand.cs" />
     <Compile Include="CaptureStorage.cs" />
     <Compile Include="CaptureTransferGate.cs" />
+    <Compile Include="BarcodeSessionForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CameraUnavailableForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="CameraSession.cs" />
     <Compile Include="FaceCaptureForm.cs">
       <SubType>Form</SubType>
     </Compile>

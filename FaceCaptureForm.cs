@@ -7,6 +7,7 @@ namespace CameraControl
     public sealed class FaceCaptureForm : Form, IObserver
     {
         private readonly CameraController _controller;
+        private readonly string _sessionBarcode;
         private ActionSource _actionSource = new ActionSource();
         private readonly EvfPictureBox _liveView = new EvfPictureBox();
         private readonly Label _statusLabel = new Label();
@@ -17,9 +18,10 @@ namespace CameraControl
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private bool _captureInProgress;
 
-        public FaceCaptureForm(ref CameraController controller)
+        public FaceCaptureForm(ref CameraController controller, string sessionBarcode)
         {
             _controller = controller;
+            _sessionBarcode = sessionBarcode;
             Text = "Face Capture";
             MinimumSize = new Size(900, 620);
             Size = new Size(1120, 760);
@@ -48,7 +50,7 @@ namespace CameraControl
             Label subtitle = new Label
             {
                 AutoSize = true,
-                Text = "Remote capture and live view • Canon EOS 70D",
+                Text = "Session: " + _sessionBarcode + " • Remote capture and live view • Canon EOS 70D",
                 Font = new Font("Segoe UI", 10F),
                 ForeColor = Color.FromArgb(191, 219, 254),
                 Location = new Point(29, 54)
@@ -165,7 +167,7 @@ namespace CameraControl
             }
             _actionSource.FireEvent(ActionEvent.Command.START_EVF, IntPtr.Zero);
             _captureButton.Enabled = true;
-            SetStatus("Live view is ready. Take a photo to download it to this PC.", Color.FromArgb(203, 213, 225));
+            SetStatus("Session " + _sessionBarcode + " is ready. Take a photo to download it to this PC.", Color.FromArgb(203, 213, 225));
         }
 
         private void CaptureButton_Click(object sender, EventArgs e)
