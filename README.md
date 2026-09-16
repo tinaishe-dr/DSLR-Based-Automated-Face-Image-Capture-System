@@ -8,6 +8,12 @@ Development follows the project Gantt chart through small, reviewable pull reque
 
 PR #2 adds a **Take Photo** control. Each photo is transferred to the PC and saved in `%LOCALAPPDATA%\FaceCapture\Downloads`. This application-owned location avoids protected user folders while subject-specific folders and biometric image naming are still pending a later PR.
 
+## Starting a session with a barcode
+
+The application now opens at **Scan Barcode to Start Session**, even when the Canon camera is not connected. Most USB barcode scanners work as a keyboard: scan the subject barcode and the scanner's Enter or Tab suffix starts the session. The accepted barcode is shown on the live-view screen for that session.
+
+After a successful scan, Face Capture checks for the Canon camera. If it is not ready, the app keeps the accepted session barcode and shows a **Retry Camera Connection** button rather than closing the application. Barcode values are used only for the active session at this stage; photo naming and subject-folder organization will be added in a later phase.
+
 ## Storage folder
 
 Use **Change Storage Folder** in the app to select a writable location for captured photos. Face Capture remembers the selected folder for future sessions and verifies that it can write there before accepting the change.
