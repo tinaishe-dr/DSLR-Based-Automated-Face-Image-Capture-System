@@ -7,6 +7,7 @@ namespace CameraControl
     public sealed class CameraUnavailableForm : Form
     {
         public bool RetryRequested { get; private set; }
+        public bool ScanAnotherBarcodeRequested { get; private set; }
 
         public CameraUnavailableForm(string sessionBarcode, uint error)
         {
@@ -93,6 +94,21 @@ namespace CameraControl
             retryButton.FlatAppearance.BorderSize = 0;
             retryButton.Click += RetryButton_Click;
 
+            Button scanAnotherBarcodeButton = new Button
+            {
+                Dock = DockStyle.Top,
+                Height = 42,
+                Text = "SCAN ANOTHER BARCODE",
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(30, 41, 59),
+                ForeColor = Color.FromArgb(219, 234, 254),
+                Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            scanAnotherBarcodeButton.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
+            scanAnotherBarcodeButton.Click += ScanAnotherBarcodeButton_Click;
+
+            content.Controls.Add(scanAnotherBarcodeButton);
             content.Controls.Add(retryButton);
             content.Controls.Add(errorLabel);
             content.Controls.Add(message);
@@ -105,6 +121,12 @@ namespace CameraControl
         private void RetryButton_Click(object sender, EventArgs e)
         {
             RetryRequested = true;
+            Close();
+        }
+
+        private void ScanAnotherBarcodeButton_Click(object sender, EventArgs e)
+        {
+            ScanAnotherBarcodeRequested = true;
             Close();
         }
     }

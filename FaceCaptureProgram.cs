@@ -11,22 +11,27 @@ namespace CameraControl
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            string sessionBarcode;
-            using (BarcodeSessionForm barcodeForm = new BarcodeSessionForm())
+            bool scanAnotherBarcode;
+            do
             {
-                Application.Run(barcodeForm);
-                sessionBarcode = barcodeForm.SessionBarcode;
-            }
+                string sessionBarcode;
+                using (BarcodeSessionForm barcodeForm = new BarcodeSessionForm())
+                {
+                    Application.Run(barcodeForm);
+                    sessionBarcode = barcodeForm.SessionBarcode;
+                }
 
-            if (string.IsNullOrWhiteSpace(sessionBarcode))
-            {
-                return;
-            }
+                if (string.IsNullOrWhiteSpace(sessionBarcode))
+                {
+                    return;
+                }
 
-            StartCameraSession(sessionBarcode);
+                scanAnotherBarcode = StartCameraSession(sessionBarcode);
+            }
+            while (scanAnotherBarcode);
         }
 
-        private static void StartCameraSession(string sessionBarcode)
+        private static bool StartCameraSession(string sessionBarcode)
         {
             bool retryRequested;
             do
@@ -58,12 +63,16 @@ namespace CameraControl
                                 }
                             }
                         }
-                        return;
+                        return false;
                     }
 
                     using (CameraUnavailableForm unavailableForm = new CameraUnavailableForm(sessionBarcode, error))
                     {
                         Application.Run(unavailableForm);
+                        if (unavailableForm.ScanAnotherBarcodeRequested)
+                        {
+                            return true;
+                        }
                         retryRequested = unavailableForm.RetryRequested;
                     }
                 }
@@ -76,6 +85,8 @@ namespace CameraControl
                 }
             }
             while (retryRequested);
+
+            return false;
         }
     }
 }
