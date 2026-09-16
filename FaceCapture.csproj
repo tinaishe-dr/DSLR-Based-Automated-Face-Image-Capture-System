@@ -47,7 +47,7 @@
     <Compile Include="$(SampleProjectRoot)\ActionSource.cs" Link="Canon\ActionSource.cs" />
     <Compile Include="$(SampleProjectRoot)\CameraController.cs" Link="Canon\CameraController.cs" />
     <Compile Include="$(SampleProjectRoot)\CameraEvent.cs" Link="Canon\CameraEvent.cs" />
-    <Compile Include="$(SampleProjectRoot)\CameraEventListener.cs" Link="Canon\CameraEventListener.cs" />
+    <Compile Include="CanonOverrides\CameraEventListener.cs" Link="Canon\CameraEventListener.cs" />
     <Compile Include="$(SampleProjectRoot)\CameraModel.cs" Link="Canon\CameraModel.cs" />
     <Compile Include="$(SampleProjectRoot)\CommandProcessor.cs" Link="Canon\CommandProcessor.cs" />
     <Compile Include="$(SampleProjectRoot)\EDSDK.cs" Link="Canon\EDSDK.cs" />
@@ -60,6 +60,7 @@
     <Compile Include="CanonOverrides\DownloadCommand.cs" Link="Canon\Command\DownloadCommand.cs" />
     <Compile Include="CanonOverrides\TakePictureCommand.cs" Link="Canon\Command\TakePictureCommand.cs" />
     <Compile Include="CaptureStorage.cs" />
+    <Compile Include="CaptureTransferGate.cs" />
     <Compile Include="FaceCaptureForm.cs">
       <SubType>Form</SubType>
     </Compile>

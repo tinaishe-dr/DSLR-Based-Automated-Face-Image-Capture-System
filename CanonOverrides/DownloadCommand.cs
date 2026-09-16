@@ -22,12 +22,6 @@ namespace CameraControl
 
         public override bool Execute()
         {
-            if (!_model.canDownloadImage)
-            {
-                ReleaseDirectoryItem();
-                return true;
-            }
-
             uint err = EDSDKLib.EDSDK.EDS_ERR_OK;
             IntPtr stream = IntPtr.Zero;
             string destinationPath = string.Empty;
@@ -90,6 +84,9 @@ namespace CameraControl
                 {
                     EDSDKLib.EDSDK.EdsRelease(stream);
                 }
+
+                _model.canDownloadImage = false;
+                CaptureTransferGate.CompleteTransfer();
             }
 
             if (err == EDSDKLib.EDSDK.EDS_ERR_OK)

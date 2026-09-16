@@ -10,6 +10,10 @@ namespace CameraControl
 
         public override bool Execute()
         {
+            // The EOS may raise the transfer event as soon as the shutter command
+            // reaches it, so mark this capture as pending before releasing it.
+            CaptureTransferGate.BeginCapture();
+
             uint err = EDSDKLib.EDSDK.EdsSendCommand(
                 _model.Camera,
                 EDSDKLib.EDSDK.CameraCommand_PressShutterButton,
@@ -25,12 +29,14 @@ namespace CameraControl
 
             if (err == EDSDKLib.EDSDK.EDS_ERR_DEVICE_BUSY)
             {
+                CaptureTransferGate.CompleteTransfer();
                 _model.NotifyObservers(new CameraEvent(CameraEvent.Type.DEVICE_BUSY, IntPtr.Zero));
                 return true;
             }
 
             if (err != EDSDKLib.EDSDK.EDS_ERR_OK)
             {
+                CaptureTransferGate.CompleteTransfer();
                 _model.NotifyObservers(new CameraEvent(CameraEvent.Type.ERROR, (IntPtr)err));
                 return true;
             }

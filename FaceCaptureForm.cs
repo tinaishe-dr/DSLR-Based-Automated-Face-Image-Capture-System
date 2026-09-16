@@ -13,6 +13,7 @@ namespace CameraControl
         private readonly Label _cameraLabel = new Label();
         private readonly Label _downloadFolderLabel = new Label();
         private readonly Button _captureButton = new Button();
+        private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private bool _captureInProgress;
 
         public FaceCaptureForm(ref CameraController controller)
@@ -27,6 +28,7 @@ namespace CameraControl
 
             BuildLayout();
             WireCamera();
+            _captureTimeoutTimer.Tick += CaptureTimeoutTimer_Tick;
             Shown += FaceCaptureForm_Shown;
             FormClosing += FaceCaptureForm_FormClosing;
         }
@@ -158,6 +160,7 @@ namespace CameraControl
 
             _captureInProgress = true;
             _captureButton.Enabled = false;
+            _captureTimeoutTimer.Start();
             SetStatus("Capturing photo…", Color.FromArgb(191, 219, 254));
             _actionSource.FireEvent(ActionEvent.Command.TAKE_PICTURE, IntPtr.Zero);
         }
@@ -185,10 +188,12 @@ namespace CameraControl
                     break;
 
                 case CameraEvent.Type.DOWNLOAD_START:
+                    _captureTimeoutTimer.Stop();
                     SetStatus("Downloading photo to this PC…", Color.FromArgb(191, 219, 254));
                     break;
 
                 case CameraEvent.Type.PROGRESS:
+                    _captureTimeoutTimer.Stop();
                     SetStatus("Downloading photo: " + e.GetArg().ToInt64() + "%", Color.FromArgb(191, 219, 254));
                     break;
 
@@ -197,6 +202,9 @@ namespace CameraControl
                     break;
 
                 case CameraEvent.Type.SHUT_DOWN:
+                    _captureTimeoutTimer.Stop();
+                    CaptureTransferGate.CancelPendingCapture();
+                    _captureInProgress = false;
                     _cameraLabel.Text = "● CAMERA DISCONNECTED";
                     _cameraLabel.ForeColor = Color.FromArgb(248, 113, 113);
                     _captureButton.Enabled = false;
@@ -207,6 +215,8 @@ namespace CameraControl
 
         private void FaceCaptureForm_FormClosing(object sender, FormClosingEventArgs e)
         {
+            _captureTimeoutTimer.Stop();
+            CaptureTransferGate.CancelPendingCapture();
             _actionSource.FireEvent(ActionEvent.Command.END_EVF, IntPtr.Zero);
             if (!_controller.GetModel().isTypeDS)
             {
@@ -229,9 +239,25 @@ namespace CameraControl
 
         private void FinishCapture(string text, Color color)
         {
+            _captureTimeoutTimer.Stop();
             _captureInProgress = false;
             _captureButton.Enabled = true;
             SetStatus(text, color);
+        }
+
+        private void CaptureTimeoutTimer_Tick(object sender, EventArgs e)
+        {
+            if (!CaptureTransferGate.CancelPendingCapture())
+            {
+                return;
+            }
+
+            _captureTimeoutTimer.Stop();
+            _captureInProgress = false;
+            _captureButton.Enabled = true;
+            SetStatus(
+                "The camera captured an image but did not send a file to this PC. The photo may be on the SD card; try again after checking the connection.",
+                Color.FromArgb(248, 113, 113));
         }
     }
 }
