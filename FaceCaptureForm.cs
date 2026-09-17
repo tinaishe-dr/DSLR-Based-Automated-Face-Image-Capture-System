@@ -162,7 +162,7 @@ namespace CameraControl
             _captureButton.Cursor = Cursors.Hand;
             _captureButton.Click += CaptureButton_Click;
 
-            _cancelSessionButton.Text = "CANCEL SESSION";
+            _cancelSessionButton.Text = "END SESSION";
             _cancelSessionButton.Width = 180;
             _cancelSessionButton.Height = 46;
             _cancelSessionButton.Left = 232;
@@ -424,7 +424,7 @@ namespace CameraControl
             if (IsCaptureGuideComplete)
             {
                 _captureButton.Enabled = false;
-                SetStatus("All six required captures are complete. Cancel Session to begin the next subject.", Color.FromArgb(74, 222, 128));
+                SetStatus("All six required captures are complete. End Session to begin the next subject.", Color.FromArgb(74, 222, 128));
                 return;
             }
 
