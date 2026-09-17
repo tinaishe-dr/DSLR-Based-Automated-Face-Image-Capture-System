@@ -10,6 +10,9 @@ namespace CameraControl
         {
             "FRONTAL VIEW",
             "LEFT PROFILE",
+            "RIGHT PROFILE",
+            "FRONTAL VIEW",
+            "LEFT PROFILE",
             "RIGHT PROFILE"
         };
 
@@ -17,7 +20,20 @@ namespace CameraControl
         {
             "Face the camera directly and keep your head level.",
             "Turn so the camera sees the left side of your face.",
+            "Turn so the camera sees the right side of your face.",
+            "Face the camera directly and keep your head level.",
+            "Turn so the camera sees the left side of your face.",
             "Turn so the camera sees the right side of your face."
+        };
+
+        private static readonly string[] CaptureViewCounts =
+        {
+            "1 OF 2",
+            "1 OF 2",
+            "1 OF 2",
+            "2 OF 2",
+            "2 OF 2",
+            "2 OF 2"
         };
 
         private readonly CameraController _controller;
@@ -146,7 +162,7 @@ namespace CameraControl
             _captureButton.Cursor = Cursors.Hand;
             _captureButton.Click += CaptureButton_Click;
 
-            _cancelSessionButton.Text = "CANCEL SESSION";
+            _cancelSessionButton.Text = "END SESSION";
             _cancelSessionButton.Width = 180;
             _cancelSessionButton.Height = 46;
             _cancelSessionButton.Left = 232;
@@ -222,7 +238,7 @@ namespace CameraControl
             }
             _actionSource.FireEvent(ActionEvent.Command.START_EVF, IntPtr.Zero);
             _captureButton.Enabled = true;
-            SetStatus("Session " + _sessionBarcode + " is ready. Follow the on-screen guide for capture 1 of 3.", Color.FromArgb(203, 213, 225));
+            SetStatus("Session " + _sessionBarcode + " is ready. Follow the on-screen guide for capture 1 of 6.", Color.FromArgb(203, 213, 225));
         }
 
         private void CaptureButton_Click(object sender, EventArgs e)
@@ -408,7 +424,7 @@ namespace CameraControl
             if (IsCaptureGuideComplete)
             {
                 _captureButton.Enabled = false;
-                SetStatus("All three required captures are complete. Cancel Session to begin the next subject.", Color.FromArgb(74, 222, 128));
+                SetStatus("All six required captures are complete. End Session to begin the next subject.", Color.FromArgb(74, 222, 128));
                 return;
             }
 
@@ -426,7 +442,7 @@ namespace CameraControl
                 return;
             }
 
-            _guideLabel.Text = "CAPTURE " + (_captureStepIndex + 1) + " OF " + CaptureSteps.Length + " — " + CaptureSteps[_captureStepIndex];
+            _guideLabel.Text = "CAPTURE " + (_captureStepIndex + 1) + " OF " + CaptureSteps.Length + " — " + CaptureSteps[_captureStepIndex] + " (" + CaptureViewCounts[_captureStepIndex] + ")";
             _guideLabel.ForeColor = Color.FromArgb(191, 219, 254);
             _guideInstructionLabel.Text = CaptureInstructions[_captureStepIndex];
         }
