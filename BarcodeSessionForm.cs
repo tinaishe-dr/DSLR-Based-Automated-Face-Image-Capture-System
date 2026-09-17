@@ -148,7 +148,7 @@ namespace CameraControl
             string barcode = _barcodeTextBox.Text.Trim();
             if (string.IsNullOrWhiteSpace(barcode))
             {
-                _statusLabel.Text = "Scan a barcode before starting the session.";
+                _statusLabel.Text = "Scan barcode to start a capture session.";
                 _statusLabel.ForeColor = Color.FromArgb(251, 191, 36);
                 FocusBarcodeInput();
                 return;
