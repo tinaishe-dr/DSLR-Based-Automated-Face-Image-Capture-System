@@ -442,7 +442,7 @@ namespace CameraControl
                 return;
             }
 
-            _guideLabel.Text = "CAPTURE " + (_captureStepIndex + 1) + " OF " + CaptureSteps.Length + " — " + CaptureSteps[_captureStepIndex] + " (" + CaptureViewCounts[_captureStepIndex] + ")";
+            _guideLabel.Text = "CAPTURE " + (_captureStepIndex + 1) + " OF " + CaptureSteps.Length + " - " + CaptureSteps[_captureStepIndex] + " (" + CaptureViewCounts[_captureStepIndex] + ")";
             _guideLabel.ForeColor = Color.FromArgb(191, 219, 254);
             _guideInstructionLabel.Text = CaptureInstructions[_captureStepIndex];
         }
