@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 
 namespace CameraControl
 {
@@ -12,6 +13,7 @@ namespace CameraControl
         private const string StorageLocationFileName = "storage-location.txt";
         private static string _lastDownloadedPath = string.Empty;
         private static string _downloadFolder = LoadDownloadFolder();
+        private static string _pendingCaptureFileName = string.Empty;
 
         internal static string DownloadFolder
         {
@@ -35,19 +37,57 @@ namespace CameraControl
             }
         }
 
+        internal static string PrepareDestinationFileName(string subjectId, string view, int occurrence)
+        {
+            string safeSubjectId = MakeSafeFileNamePart(subjectId, "subject");
+            string safeView = MakeSafeFileNamePart(view, "view").ToUpperInvariant();
+            int safeOccurrence = occurrence < 1 ? 1 : occurrence;
+            string fileName = safeSubjectId + "_" + safeView + "[" + safeOccurrence + "].jpg";
+
+            lock (SyncRoot)
+            {
+                _pendingCaptureFileName = fileName;
+            }
+
+            return fileName;
+        }
+
+        internal static void ClearPendingDestinationFileName()
+        {
+            lock (SyncRoot)
+            {
+                _pendingCaptureFileName = string.Empty;
+            }
+        }
+
         internal static string ReserveDestinationPath(string cameraFileName)
         {
             Directory.CreateDirectory(DownloadFolder);
 
-            string safeFileName = Path.GetFileName(cameraFileName);
-            if (string.IsNullOrWhiteSpace(safeFileName))
+            string fileName;
+            lock (SyncRoot)
             {
-                safeFileName = "camera-image.jpg";
+                fileName = _pendingCaptureFileName;
+                _pendingCaptureFileName = string.Empty;
             }
 
-            string name = Path.GetFileNameWithoutExtension(safeFileName);
-            string extension = Path.GetExtension(safeFileName);
-            string candidate = Path.Combine(DownloadFolder, safeFileName);
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                fileName = Path.GetFileName(cameraFileName);
+            }
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                fileName = "camera-image.jpg";
+            }
+
+            string name = Path.GetFileNameWithoutExtension(fileName);
+            string extension = Path.GetExtension(fileName);
+            if (string.IsNullOrWhiteSpace(extension))
+            {
+                extension = ".jpg";
+            }
+
+            string candidate = Path.Combine(DownloadFolder, name + extension);
             int suffix = 1;
 
             while (File.Exists(candidate))
@@ -166,6 +206,27 @@ namespace CameraControl
                     File.Delete(probePath);
                 }
             }
+        }
+
+        private static string MakeSafeFileNamePart(string value, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return fallback;
+            }
+
+            char[] invalidCharacters = Path.GetInvalidFileNameChars();
+            StringBuilder safeValue = new StringBuilder();
+            string trimmedValue = value.Trim();
+
+            for (int index = 0; index < trimmedValue.Length; index++)
+            {
+                char character = trimmedValue[index];
+                safeValue.Append(Array.IndexOf(invalidCharacters, character) >= 0 || char.IsControl(character) ? '_' : character);
+            }
+
+            string result = safeValue.ToString().Trim().Trim('.');
+            return string.IsNullOrWhiteSpace(result) ? fallback : result;
         }
     }
 }
