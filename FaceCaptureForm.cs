@@ -6,18 +6,35 @@ namespace CameraControl
 {
     public sealed class FaceCaptureForm : Form, IObserver
     {
+        private static readonly string[] CaptureSteps =
+        {
+            "FRONTAL VIEW",
+            "LEFT PROFILE",
+            "RIGHT PROFILE"
+        };
+
+        private static readonly string[] CaptureInstructions =
+        {
+            "Face the camera directly and keep your head level.",
+            "Turn so the camera sees the left side of your face.",
+            "Turn so the camera sees the right side of your face."
+        };
+
         private readonly CameraController _controller;
         private readonly string _sessionBarcode;
         private ActionSource _actionSource = new ActionSource();
         private readonly EvfPictureBox _liveView = new EvfPictureBox();
         private readonly Label _statusLabel = new Label();
         private readonly Label _cameraLabel = new Label();
+        private readonly Label _guideLabel = new Label();
+        private readonly Label _guideInstructionLabel = new Label();
         private readonly Label _downloadFolderLabel = new Label();
         private readonly Button _captureButton = new Button();
         private readonly Button _cancelSessionButton = new Button();
         private readonly Button _changeStorageButton = new Button();
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private bool _captureInProgress;
+        private int _captureStepIndex;
 
         public bool ScanAnotherBarcodeRequested { get; private set; }
 
@@ -68,6 +85,26 @@ namespace CameraControl
             header.Controls.Add(title);
             header.Controls.Add(subtitle);
             header.Controls.Add(_cameraLabel);
+
+            Panel guidePanel = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 68,
+                BackColor = Color.FromArgb(30, 41, 59),
+                Padding = new Padding(28, 4, 28, 4)
+            };
+            _guideLabel.Dock = DockStyle.Top;
+            _guideLabel.Height = 31;
+            _guideLabel.TextAlign = ContentAlignment.MiddleCenter;
+            _guideLabel.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
+            _guideLabel.ForeColor = Color.FromArgb(191, 219, 254);
+            _guideInstructionLabel.Dock = DockStyle.Fill;
+            _guideInstructionLabel.TextAlign = ContentAlignment.MiddleCenter;
+            _guideInstructionLabel.Font = new Font("Segoe UI", 9.5F);
+            _guideInstructionLabel.ForeColor = Color.FromArgb(203, 213, 225);
+            guidePanel.Controls.Add(_guideInstructionLabel);
+            guidePanel.Controls.Add(_guideLabel);
+            UpdateCaptureGuide();
 
             Panel preview = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(2, 6, 23), Padding = new Padding(24) };
             Label previewCaption = new Label
@@ -162,6 +199,7 @@ namespace CameraControl
             Controls.Add(preview);
             Controls.Add(capturePanel);
             Controls.Add(_statusLabel);
+            Controls.Add(guidePanel);
             Controls.Add(header);
         }
 
@@ -184,12 +222,12 @@ namespace CameraControl
             }
             _actionSource.FireEvent(ActionEvent.Command.START_EVF, IntPtr.Zero);
             _captureButton.Enabled = true;
-            SetStatus("Session " + _sessionBarcode + " is ready. Take a photo to download it to this PC.", Color.FromArgb(203, 213, 225));
+            SetStatus("Session " + _sessionBarcode + " is ready. Follow the on-screen guide for capture 1 of 3.", Color.FromArgb(203, 213, 225));
         }
 
         private void CaptureButton_Click(object sender, EventArgs e)
         {
-            if (_captureInProgress)
+            if (_captureInProgress || IsCaptureGuideComplete)
             {
                 return;
             }
@@ -247,7 +285,7 @@ namespace CameraControl
                     break;
 
                 case CameraEvent.Type.DOWNLOAD_COMPLETE:
-                    FinishCapture("Photo downloaded: " + CaptureStorage.LastDownloadedPath, Color.FromArgb(74, 222, 128));
+                    CompleteCurrentCapture();
                     break;
 
                 case CameraEvent.Type.SHUT_DOWN:
@@ -299,7 +337,7 @@ namespace CameraControl
         {
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
-            _captureButton.Enabled = true;
+            _captureButton.Enabled = !IsCaptureGuideComplete;
             _changeStorageButton.Enabled = true;
             SetStatus(text, color);
         }
@@ -313,7 +351,7 @@ namespace CameraControl
 
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
-            _captureButton.Enabled = true;
+            _captureButton.Enabled = !IsCaptureGuideComplete;
             _changeStorageButton.Enabled = true;
             SetStatus(
                 "The camera captured an image but did not send a file to this PC. The photo may be on the SD card; try again after checking the connection.",
@@ -349,6 +387,48 @@ namespace CameraControl
         private void UpdateDownloadFolderLabel()
         {
             _downloadFolderLabel.Text = "Storage folder: " + CaptureStorage.DownloadFolder;
+        }
+
+        private bool IsCaptureGuideComplete
+        {
+            get
+            {
+                return _captureStepIndex >= CaptureSteps.Length;
+            }
+        }
+
+        private void CompleteCurrentCapture()
+        {
+            _captureTimeoutTimer.Stop();
+            _captureInProgress = false;
+            _captureStepIndex++;
+            _changeStorageButton.Enabled = true;
+            UpdateCaptureGuide();
+
+            if (IsCaptureGuideComplete)
+            {
+                _captureButton.Enabled = false;
+                SetStatus("All three required captures are complete. Cancel Session to begin the next subject.", Color.FromArgb(74, 222, 128));
+                return;
+            }
+
+            _captureButton.Enabled = true;
+            SetStatus("Photo saved. Next required capture: " + CaptureSteps[_captureStepIndex] + ".", Color.FromArgb(74, 222, 128));
+        }
+
+        private void UpdateCaptureGuide()
+        {
+            if (IsCaptureGuideComplete)
+            {
+                _guideLabel.Text = "ALL REQUIRED CAPTURES COMPLETE";
+                _guideLabel.ForeColor = Color.FromArgb(74, 222, 128);
+                _guideInstructionLabel.Text = "Cancel the session to return to barcode scanning for the next subject.";
+                return;
+            }
+
+            _guideLabel.Text = "CAPTURE " + (_captureStepIndex + 1) + " OF " + CaptureSteps.Length + " — " + CaptureSteps[_captureStepIndex];
+            _guideLabel.ForeColor = Color.FromArgb(191, 219, 254);
+            _guideInstructionLabel.Text = CaptureInstructions[_captureStepIndex];
         }
     }
 }
