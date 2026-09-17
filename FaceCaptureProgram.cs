@@ -45,27 +45,47 @@ namespace CameraControl
                     CameraSession session;
                     if (sdkLoaded && CameraSession.TryOpen(out session, out error))
                     {
-                        bool scanAnotherBarcodeRequested = false;
                         using (session)
                         {
                             CameraController controller = session.Controller;
-                            using (FaceCaptureForm form = new FaceCaptureForm(ref controller, sessionBarcode))
+                            controller.Run();
+                            string activeBarcode = sessionBarcode;
+
+                            while (true)
                             {
-                                IObserver observer = form;
-                                session.Model.Add(ref observer);
-                                try
+                                bool scanAnotherBarcodeRequested = false;
+                                using (FaceCaptureForm form = new FaceCaptureForm(ref controller, activeBarcode))
                                 {
-                                    controller.Run();
-                                    Application.Run(form);
-                                    scanAnotherBarcodeRequested = form.ScanAnotherBarcodeRequested;
+                                    IObserver observer = form;
+                                    session.Model.Add(ref observer);
+                                    try
+                                    {
+                                        Application.Run(form);
+                                        scanAnotherBarcodeRequested = form.ScanAnotherBarcodeRequested;
+                                    }
+                                    finally
+                                    {
+                                        session.Model.Remove(ref observer);
+                                    }
                                 }
-                                finally
+
+                                if (!scanAnotherBarcodeRequested)
                                 {
-                                    session.Model.Remove(ref observer);
+                                    return false;
+                                }
+
+                                using (BarcodeSessionForm barcodeForm = new BarcodeSessionForm())
+                                {
+                                    Application.Run(barcodeForm);
+                                    activeBarcode = barcodeForm.SessionBarcode;
+                                }
+
+                                if (string.IsNullOrWhiteSpace(activeBarcode))
+                                {
+                                    return false;
                                 }
                             }
                         }
-                        return scanAnotherBarcodeRequested;
                     }
 
                     using (CameraUnavailableForm unavailableForm = new CameraUnavailableForm(sessionBarcode, error))

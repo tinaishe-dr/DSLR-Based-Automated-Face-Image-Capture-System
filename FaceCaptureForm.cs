@@ -273,7 +273,15 @@ namespace CameraControl
                 _actionSource.FireEvent(ActionEvent.Command.REMOTESHOOTING_STOP, IntPtr.Zero);
             }
             _actionSource.FireEvent(ActionEvent.Command.PRESS_OFF, IntPtr.Zero);
-            _actionSource.FireEvent(ActionEvent.Command.CLOSING, IntPtr.Zero);
+
+            // A cancellation returns to barcode scanning while keeping the
+            // established camera session available for the next subject. The
+            // Canon sample's CLOSING command waits for its worker thread and
+            // can block the user interface during active live view.
+            if (!ScanAnotherBarcodeRequested)
+            {
+                _actionSource.FireEvent(ActionEvent.Command.CLOSING, IntPtr.Zero);
+            }
 
             IObserver observer = _liveView;
             _controller.GetModel().Remove(ref observer);
