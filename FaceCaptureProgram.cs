@@ -45,6 +45,7 @@ namespace CameraControl
                     CameraSession session;
                     if (sdkLoaded && CameraSession.TryOpen(out session, out error))
                     {
+                        bool scanAnotherBarcodeRequested = false;
                         using (session)
                         {
                             CameraController controller = session.Controller;
@@ -56,6 +57,7 @@ namespace CameraControl
                                 {
                                     controller.Run();
                                     Application.Run(form);
+                                    scanAnotherBarcodeRequested = form.ScanAnotherBarcodeRequested;
                                 }
                                 finally
                                 {
@@ -63,7 +65,7 @@ namespace CameraControl
                                 }
                             }
                         }
-                        return false;
+                        return scanAnotherBarcodeRequested;
                     }
 
                     using (CameraUnavailableForm unavailableForm = new CameraUnavailableForm(sessionBarcode, error))

@@ -14,9 +14,12 @@ namespace CameraControl
         private readonly Label _cameraLabel = new Label();
         private readonly Label _downloadFolderLabel = new Label();
         private readonly Button _captureButton = new Button();
+        private readonly Button _cancelSessionButton = new Button();
         private readonly Button _changeStorageButton = new Button();
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private bool _captureInProgress;
+
+        public bool ScanAnotherBarcodeRequested { get; private set; }
 
         public FaceCaptureForm(ref CameraController controller, string sessionBarcode)
         {
@@ -106,9 +109,22 @@ namespace CameraControl
             _captureButton.Cursor = Cursors.Hand;
             _captureButton.Click += CaptureButton_Click;
 
+            _cancelSessionButton.Text = "CANCEL SESSION";
+            _cancelSessionButton.Width = 180;
+            _cancelSessionButton.Height = 46;
+            _cancelSessionButton.Left = 232;
+            _cancelSessionButton.Top = 18;
+            _cancelSessionButton.FlatStyle = FlatStyle.Flat;
+            _cancelSessionButton.FlatAppearance.BorderColor = Color.FromArgb(248, 113, 113);
+            _cancelSessionButton.BackColor = Color.FromArgb(30, 41, 59);
+            _cancelSessionButton.ForeColor = Color.FromArgb(254, 202, 202);
+            _cancelSessionButton.Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold);
+            _cancelSessionButton.Cursor = Cursors.Hand;
+            _cancelSessionButton.Click += CancelSessionButton_Click;
+
             _downloadFolderLabel.AutoEllipsis = true;
             _downloadFolderLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            _downloadFolderLabel.Left = 232;
+            _downloadFolderLabel.Left = 436;
             _downloadFolderLabel.Top = 7;
             _downloadFolderLabel.Height = 24;
             _downloadFolderLabel.TextAlign = ContentAlignment.MiddleLeft;
@@ -119,7 +135,7 @@ namespace CameraControl
             _changeStorageButton.Text = "CHANGE FOLDER";
             _changeStorageButton.Width = 210;
             _changeStorageButton.Height = 32;
-            _changeStorageButton.Left = 232;
+            _changeStorageButton.Left = 436;
             _changeStorageButton.Top = 42;
             _changeStorageButton.FlatStyle = FlatStyle.Flat;
             _changeStorageButton.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
@@ -131,6 +147,7 @@ namespace CameraControl
 
             capturePanel.Resize += delegate { _downloadFolderLabel.Width = capturePanel.ClientSize.Width - _downloadFolderLabel.Left - 28; };
             capturePanel.Controls.Add(_captureButton);
+            capturePanel.Controls.Add(_cancelSessionButton);
             capturePanel.Controls.Add(_downloadFolderLabel);
             capturePanel.Controls.Add(_changeStorageButton);
 
@@ -183,6 +200,18 @@ namespace CameraControl
             _captureTimeoutTimer.Start();
             SetStatus("Capturing photo…", Color.FromArgb(191, 219, 254));
             _actionSource.FireEvent(ActionEvent.Command.TAKE_PICTURE, IntPtr.Zero);
+        }
+
+        private void CancelSessionButton_Click(object sender, EventArgs e)
+        {
+            _captureTimeoutTimer.Stop();
+            CaptureTransferGate.CancelPendingCapture();
+            _captureButton.Enabled = false;
+            _changeStorageButton.Enabled = false;
+            _cancelSessionButton.Enabled = false;
+            ScanAnotherBarcodeRequested = true;
+            SetStatus("Cancelling session and returning to barcode scan…", Color.FromArgb(191, 219, 254));
+            Close();
         }
 
         public void Update(Observable from, CameraEvent e)
