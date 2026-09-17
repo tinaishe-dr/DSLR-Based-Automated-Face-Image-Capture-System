@@ -36,6 +36,26 @@ namespace CameraControl
             "2 OF 2"
         };
 
+        private static readonly string[] CaptureFileViews =
+        {
+            "FRONT",
+            "LEFT",
+            "RIGHT",
+            "FRONT",
+            "LEFT",
+            "RIGHT"
+        };
+
+        private static readonly int[] CaptureFileOccurrences =
+        {
+            1,
+            1,
+            1,
+            2,
+            2,
+            2
+        };
+
         private readonly CameraController _controller;
         private readonly string _sessionBarcode;
         private ActionSource _actionSource = new ActionSource();
@@ -252,7 +272,11 @@ namespace CameraControl
             _captureButton.Enabled = false;
             _changeStorageButton.Enabled = false;
             _captureTimeoutTimer.Start();
-            SetStatus("Capturing photo…", Color.FromArgb(191, 219, 254));
+            string fileName = CaptureStorage.PrepareDestinationFileName(
+                _sessionBarcode,
+                CaptureFileViews[_captureStepIndex],
+                CaptureFileOccurrences[_captureStepIndex]);
+            SetStatus("Capturing " + fileName + "…", Color.FromArgb(191, 219, 254));
             _actionSource.FireEvent(ActionEvent.Command.TAKE_PICTURE, IntPtr.Zero);
         }
 
@@ -260,6 +284,7 @@ namespace CameraControl
         {
             _captureTimeoutTimer.Stop();
             CaptureTransferGate.CancelPendingCapture();
+            CaptureStorage.ClearPendingDestinationFileName();
             _captureButton.Enabled = false;
             _changeStorageButton.Enabled = false;
             _cancelSessionButton.Enabled = false;
@@ -307,6 +332,7 @@ namespace CameraControl
                 case CameraEvent.Type.SHUT_DOWN:
                     _captureTimeoutTimer.Stop();
                     CaptureTransferGate.CancelPendingCapture();
+                    CaptureStorage.ClearPendingDestinationFileName();
                     _captureInProgress = false;
                     _cameraLabel.Text = "● CAMERA DISCONNECTED";
                     _cameraLabel.ForeColor = Color.FromArgb(248, 113, 113);
@@ -321,6 +347,7 @@ namespace CameraControl
         {
             _captureTimeoutTimer.Stop();
             CaptureTransferGate.CancelPendingCapture();
+            CaptureStorage.ClearPendingDestinationFileName();
             _actionSource.FireEvent(ActionEvent.Command.END_EVF, IntPtr.Zero);
             if (!_controller.GetModel().isTypeDS)
             {
@@ -353,6 +380,7 @@ namespace CameraControl
         {
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
+            CaptureStorage.ClearPendingDestinationFileName();
             _captureButton.Enabled = !IsCaptureGuideComplete;
             _changeStorageButton.Enabled = true;
             SetStatus(text, color);
@@ -367,6 +395,7 @@ namespace CameraControl
 
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
+            CaptureStorage.ClearPendingDestinationFileName();
             _captureButton.Enabled = !IsCaptureGuideComplete;
             _changeStorageButton.Enabled = true;
             SetStatus(
