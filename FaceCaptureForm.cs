@@ -38,12 +38,12 @@ namespace CameraControl
 
         private static readonly string[] CaptureFileViews =
         {
-            "FRONT",
-            "LEFT",
-            "RIGHT",
-            "FRONT",
-            "LEFT",
-            "RIGHT"
+            "Front",
+            "Left",
+            "Right",
+            "Front",
+            "Left",
+            "Right"
         };
 
         private static readonly int[] CaptureFileOccurrences =
