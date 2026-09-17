@@ -40,7 +40,7 @@ namespace CameraControl
         internal static string PrepareDestinationFileName(string subjectId, string view, int occurrence)
         {
             string safeSubjectId = MakeSafeFileNamePart(subjectId, "subject");
-            string safeView = MakeSafeFileNamePart(view, "view").ToLowerInvariant();
+            string safeView = MakeSafeFileNamePart(view, "View");
             int safeOccurrence = occurrence < 1 ? 1 : occurrence;
             string fileName = safeSubjectId + "_" + safeView + "[" + safeOccurrence + "].jpg";
 
