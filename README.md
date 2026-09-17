@@ -14,6 +14,10 @@ The application now opens at **Scan Barcode to Start Session**, even when the Ca
 
 After a successful scan, Face Capture checks for the Canon camera. If it is not ready, the app keeps the accepted session barcode and shows a **Retry Camera Connection** button rather than closing the application. Barcode values are used only for the active session at this stage; photo naming and subject-folder organization will be added in a later phase.
 
+## Guided captures
+
+Each active session guides the operator and subject through three required captures in order: **Frontal View**, **Left Profile**, then **Right Profile**. The on-screen text advances only after a photo has downloaded successfully. After the third image, the capture control is disabled until the operator cancels the completed session and scans the next barcode.
+
 ## Storage folder
 
 Use **Change Storage Folder** in the app to select a writable location for captured photos. Face Capture remembers the selected folder for future sessions and verifies that it can write there before accepting the change.
