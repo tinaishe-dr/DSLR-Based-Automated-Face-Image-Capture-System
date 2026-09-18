@@ -64,6 +64,14 @@ namespace CameraControl
                     }
                 }
 
+                // A camera can remain in the SDK's device list briefly after
+                // USB is removed or the camera powers off. Verify that Canon
+                // can establish a real session before showing live view.
+                if (error == EDSDKLib.EDSDK.EDS_ERR_OK)
+                {
+                    error = VerifyCameraConnection(camera);
+                }
+
                 if (error != EDSDKLib.EDSDK.EDS_ERR_OK)
                 {
                     return false;
@@ -96,6 +104,17 @@ namespace CameraControl
                     openedSession.Dispose();
                 }
             }
+        }
+
+        private static uint VerifyCameraConnection(IntPtr camera)
+        {
+            uint error = EDSDKLib.EDSDK.EdsOpenSession(camera);
+            if (error != EDSDKLib.EDSDK.EDS_ERR_OK)
+            {
+                return error;
+            }
+
+            return EDSDKLib.EDSDK.EdsCloseSession(camera);
         }
 
         public void Dispose()
