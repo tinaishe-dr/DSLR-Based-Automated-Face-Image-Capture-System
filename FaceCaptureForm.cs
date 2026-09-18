@@ -70,6 +70,7 @@ namespace CameraControl
         private readonly Button _changeStorageButton = new Button();
         private readonly Button _reconnectCameraButton = new Button();
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
+        private readonly Timer _connectionCheckTimer = new Timer { Interval = 2000 };
         private bool _captureInProgress;
         private bool _cameraDisconnected;
         private bool _controllerStoppedForDisconnect;
@@ -94,6 +95,7 @@ namespace CameraControl
             BuildLayout();
             WireCamera();
             _captureTimeoutTimer.Tick += CaptureTimeoutTimer_Tick;
+            _connectionCheckTimer.Tick += ConnectionCheckTimer_Tick;
             Shown += FaceCaptureForm_Shown;
             FormClosing += FaceCaptureForm_FormClosing;
         }
@@ -283,6 +285,7 @@ namespace CameraControl
                 _actionSource.FireEvent(ActionEvent.Command.REMOTESHOOTING_START, IntPtr.Zero);
             }
             _actionSource.FireEvent(ActionEvent.Command.START_EVF, IntPtr.Zero);
+            _connectionCheckTimer.Start();
 
             if (!subjectFolderReady)
             {
@@ -353,7 +356,10 @@ namespace CameraControl
             switch (e.GetEventType())
             {
                 case CameraEvent.Type.DEVICE_BUSY:
-                    FinishCapture("The camera is busy. Please try the capture again.", Color.FromArgb(251, 191, 36));
+                    if (_captureInProgress)
+                    {
+                        FinishCapture("The camera is busy. Please try the capture again.", Color.FromArgb(251, 191, 36));
+                    }
                     break;
 
                 case CameraEvent.Type.ERROR:
@@ -392,6 +398,7 @@ namespace CameraControl
         private void FaceCaptureForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             _captureTimeoutTimer.Stop();
+            _connectionCheckTimer.Stop();
             CaptureTransferGate.CancelPendingCapture();
             CaptureStorage.ClearPendingDestinationFileName();
             if (!_controllerStoppedForDisconnect)
@@ -450,6 +457,20 @@ namespace CameraControl
             SetStatus(
                 "The camera captured an image but did not send a file to this PC. The photo may be on the SD card; try again after checking the connection.",
                 Color.FromArgb(248, 113, 113));
+        }
+
+        private void ConnectionCheckTimer_Tick(object sender, EventArgs e)
+        {
+            if (_cameraDisconnected || _captureInProgress)
+            {
+                return;
+            }
+
+            // Live preview may pause after a capture. A small property read
+            // keeps checking the actual USB camera connection in that state.
+            _actionSource.FireEvent(
+                ActionEvent.Command.GET_PROPERTY,
+                (IntPtr)EDSDKLib.EDSDK.PropID_BatteryLevel);
         }
 
         private void ChangeStorageButton_Click(object sender, EventArgs e)
@@ -517,6 +538,7 @@ namespace CameraControl
             _cameraDisconnected = true;
             _controllerStoppedForDisconnect = controllerStopped;
             _captureTimeoutTimer.Stop();
+            _connectionCheckTimer.Stop();
             CaptureTransferGate.CancelPendingCapture();
             CaptureStorage.ClearPendingDestinationFileName();
             _captureInProgress = false;
