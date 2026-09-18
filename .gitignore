@@ -5,9 +5,8 @@
 *.suo
 *.userosscache
 *.sln.docstates
+*.vs
 
 # Native Canon libraries are supplied by the locally installed EDSDK.
 EDSDK.dll
 EdsImage.dll
-
-.vs/
