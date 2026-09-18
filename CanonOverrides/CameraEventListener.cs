@@ -57,7 +57,8 @@ namespace CameraControl
             GCHandle handle = GCHandle.FromIntPtr(inContext);
             CameraController controller = (CameraController)handle.Target;
 
-            if (inEvent == EDSDKLib.EDSDK.StateEvent_Shutdown)
+            if (inEvent == EDSDKLib.EDSDK.StateEvent_Shutdown ||
+                inEvent == EDSDKLib.EDSDK.StateEvent_InternalError)
             {
                 FireEvent(ref controller, ActionEvent.Command.SHUT_DOWN, IntPtr.Zero);
             }

@@ -23,3 +23,7 @@ Each session creates a subject folder directly inside the selected storage folde
 ## Storage folder
 
 Use **Change Storage Folder** in the app to select a writable location for captured photos. Face Capture remembers the selected folder for future sessions, creates the active subject's folder there, and verifies that it can write there before accepting the change.
+
+## Camera connection recovery
+
+If the camera is unplugged, turned off, or turns off automatically during live view, the status changes to **CAMERA DISCONNECTED** and image capture is disabled. Reconnect or turn on the camera, then select **Reconnect Camera**. Face Capture reopens the camera session for the same barcode without restarting the application and preserves the completed capture count for that subject.
