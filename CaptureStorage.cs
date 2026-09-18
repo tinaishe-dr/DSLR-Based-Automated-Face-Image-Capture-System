@@ -4,8 +4,7 @@ using System.Text;
 
 namespace CameraControl
 {
-    // PR #2 keeps a simple, application-owned download location. Subject folders
-    // and biometric file naming are deliberately introduced in a later PR.
+    // Stores each active capture destination until Canon EDSDK delivers the image.
     internal static class CaptureStorage
     {
         private static readonly object SyncRoot = new object();
@@ -14,6 +13,7 @@ namespace CameraControl
         private static string _lastDownloadedPath = string.Empty;
         private static string _downloadFolder = LoadDownloadFolder();
         private static string _pendingCaptureFileName = string.Empty;
+        private static string _pendingCaptureFolder = string.Empty;
 
         internal static string DownloadFolder
         {
@@ -43,13 +43,42 @@ namespace CameraControl
             string safeView = MakeSafeFileNamePart(view, "View");
             int safeOccurrence = occurrence < 1 ? 1 : occurrence;
             string fileName = safeSubjectId + "_" + safeView + "[" + safeOccurrence + "].jpg";
+            string subjectFolder = GetSubjectFolder(subjectId);
+
+            Directory.CreateDirectory(subjectFolder);
 
             lock (SyncRoot)
             {
                 _pendingCaptureFileName = fileName;
+                _pendingCaptureFolder = subjectFolder;
             }
 
             return fileName;
+        }
+
+        internal static bool TryEnsureSubjectFolder(string subjectId, out string subjectFolder, out string errorMessage)
+        {
+            subjectFolder = string.Empty;
+            errorMessage = string.Empty;
+
+            try
+            {
+                subjectFolder = GetSubjectFolder(subjectId);
+                Directory.CreateDirectory(subjectFolder);
+                VerifyWriteAccess(subjectFolder);
+                return true;
+            }
+            catch (Exception)
+            {
+                errorMessage = "Face Capture cannot create a folder for this subject. Choose another writable storage location and try again.";
+                return false;
+            }
+        }
+
+        internal static string GetSubjectFolder(string subjectId)
+        {
+            string safeSubjectId = MakeSafeFileNamePart(subjectId, "subject");
+            return Path.Combine(DownloadFolder, safeSubjectId);
         }
 
         internal static void ClearPendingDestinationFileName()
@@ -57,19 +86,28 @@ namespace CameraControl
             lock (SyncRoot)
             {
                 _pendingCaptureFileName = string.Empty;
+                _pendingCaptureFolder = string.Empty;
             }
         }
 
         internal static string ReserveDestinationPath(string cameraFileName)
         {
-            Directory.CreateDirectory(DownloadFolder);
-
             string fileName;
+            string destinationFolder;
             lock (SyncRoot)
             {
                 fileName = _pendingCaptureFileName;
+                destinationFolder = _pendingCaptureFolder;
                 _pendingCaptureFileName = string.Empty;
+                _pendingCaptureFolder = string.Empty;
             }
+
+            if (string.IsNullOrWhiteSpace(destinationFolder))
+            {
+                destinationFolder = DownloadFolder;
+            }
+
+            Directory.CreateDirectory(destinationFolder);
 
             if (string.IsNullOrWhiteSpace(fileName))
             {
@@ -87,12 +125,12 @@ namespace CameraControl
                 extension = ".jpg";
             }
 
-            string candidate = Path.Combine(DownloadFolder, name + extension);
+            string candidate = Path.Combine(destinationFolder, name + extension);
             int suffix = 1;
 
             while (File.Exists(candidate))
             {
-                candidate = Path.Combine(DownloadFolder, name + "-" + suffix + extension);
+                candidate = Path.Combine(destinationFolder, name + "-" + suffix + extension);
                 suffix++;
             }
 

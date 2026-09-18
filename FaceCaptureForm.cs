@@ -252,11 +252,24 @@ namespace CameraControl
         private void FaceCaptureForm_Shown(object sender, EventArgs e)
         {
             _statusLabel.Text = "Camera connected. Starting live view…";
+            string subjectFolder;
+            string errorMessage;
+            bool subjectFolderReady = CaptureStorage.TryEnsureSubjectFolder(_sessionBarcode, out subjectFolder, out errorMessage);
+            UpdateDownloadFolderLabel();
+
             if (!_controller.GetModel().isTypeDS)
             {
                 _actionSource.FireEvent(ActionEvent.Command.REMOTESHOOTING_START, IntPtr.Zero);
             }
             _actionSource.FireEvent(ActionEvent.Command.START_EVF, IntPtr.Zero);
+
+            if (!subjectFolderReady)
+            {
+                _captureButton.Enabled = false;
+                SetStatus(errorMessage, Color.FromArgb(248, 113, 113));
+                return;
+            }
+
             _captureButton.Enabled = true;
             SetStatus("Session " + _sessionBarcode + " is ready. Follow the on-screen guide for capture 1 of 6.", Color.FromArgb(203, 213, 225));
         }
@@ -268,14 +281,25 @@ namespace CameraControl
                 return;
             }
 
+            string fileName;
+            try
+            {
+                fileName = CaptureStorage.PrepareDestinationFileName(
+                    _sessionBarcode,
+                    CaptureFileViews[_captureStepIndex],
+                    CaptureFileOccurrences[_captureStepIndex]);
+            }
+            catch (Exception)
+            {
+                CaptureStorage.ClearPendingDestinationFileName();
+                SetStatus("Face Capture cannot create a folder for this subject. Choose another writable storage location and try again.", Color.FromArgb(248, 113, 113));
+                return;
+            }
+
             _captureInProgress = true;
             _captureButton.Enabled = false;
             _changeStorageButton.Enabled = false;
             _captureTimeoutTimer.Start();
-            string fileName = CaptureStorage.PrepareDestinationFileName(
-                _sessionBarcode,
-                CaptureFileViews[_captureStepIndex],
-                CaptureFileOccurrences[_captureStepIndex]);
             SetStatus("Capturing " + fileName + "…", Color.FromArgb(191, 219, 254));
             _actionSource.FireEvent(ActionEvent.Command.TAKE_PICTURE, IntPtr.Zero);
         }
@@ -424,14 +448,24 @@ namespace CameraControl
                     return;
                 }
 
+                string subjectFolder;
+                if (!CaptureStorage.TryEnsureSubjectFolder(_sessionBarcode, out subjectFolder, out errorMessage))
+                {
+                    _captureButton.Enabled = false;
+                    UpdateDownloadFolderLabel();
+                    SetStatus(errorMessage, Color.FromArgb(248, 113, 113));
+                    return;
+                }
+
                 UpdateDownloadFolderLabel();
-                SetStatus("Photos will now save to: " + configuredFolder, Color.FromArgb(74, 222, 128));
+                _captureButton.Enabled = !IsCaptureGuideComplete;
+                SetStatus("Photos for this session will now save to: " + subjectFolder, Color.FromArgb(74, 222, 128));
             }
         }
 
         private void UpdateDownloadFolderLabel()
         {
-            _downloadFolderLabel.Text = "Storage folder: " + CaptureStorage.DownloadFolder;
+            _downloadFolderLabel.Text = "Session folder: " + CaptureStorage.GetSubjectFolder(_sessionBarcode);
         }
 
         private bool IsCaptureGuideComplete
