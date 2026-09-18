@@ -6,7 +6,7 @@ Development follows the project Gantt chart through small, reviewable pull reque
 
 ## Current capture behavior
 
-PR #2 adds a **Take Photo** control. Each photo is transferred to the PC and saved in `%LOCALAPPDATA%\FaceCapture\Downloads`. This application-owned location avoids protected user folders while subject-specific folders and biometric image naming are still pending a later PR.
+PR #2 adds a **Take Photo** control. Each photo is transferred to the PC and saved in `%LOCALAPPDATA%\FaceCapture\Downloads` by default. This application-owned location avoids protected user folders.
 
 ## Starting a session with a barcode
 
@@ -18,8 +18,8 @@ After a successful scan, Face Capture checks for the Canon camera. If it is not 
 
 Each active session guides the operator and subject through six required captures in order: **Frontal View**, **Left Profile**, **Right Profile**, then the same sequence a second time. The on-screen text advances only after a photo has downloaded successfully and identifies whether it is image 1 or 2 for that view. After the sixth image, the capture control is disabled until the operator cancels the completed session and scans the next barcode.
 
-Captured images use the active barcode and guide step in their filenames: `subjectID_Front[1].jpg`, `subjectID_Left[1].jpg`, `subjectID_Right[1].jpg`, followed by the corresponding `[2]` files. If a file with that exact name already exists in the selected storage folder, Face Capture adds a suffix to preserve the existing image.
+Each session creates a subject folder directly inside the selected storage folder: `<storage folder>\<subjectID>\`. Captured images use the active barcode and guide step in their filenames: `subjectID_Front[1].jpg`, `subjectID_Left[1].jpg`, `subjectID_Right[1].jpg`, followed by the corresponding `[2]` files. For example, a session with barcode `ABC123` saves its first frontal image as `<storage folder>\ABC123\ABC123_Front[1].jpg`. If a file with that exact name already exists in that subject's folder, Face Capture adds a suffix to preserve the existing image.
 
 ## Storage folder
 
-Use **Change Storage Folder** in the app to select a writable location for captured photos. Face Capture remembers the selected folder for future sessions and verifies that it can write there before accepting the change.
+Use **Change Storage Folder** in the app to select a writable location for captured photos. Face Capture remembers the selected folder for future sessions, creates the active subject's folder there, and verifies that it can write there before accepting the change.
