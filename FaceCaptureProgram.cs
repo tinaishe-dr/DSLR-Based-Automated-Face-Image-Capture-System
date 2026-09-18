@@ -34,6 +34,7 @@ namespace CameraControl
         private static bool StartCameraSession(string sessionBarcode)
         {
             bool retryRequested;
+            int completedCaptureCount = 0;
             do
             {
                 retryRequested = false;
@@ -54,7 +55,8 @@ namespace CameraControl
                             while (true)
                             {
                                 bool scanAnotherBarcodeRequested = false;
-                                using (FaceCaptureForm form = new FaceCaptureForm(ref controller, activeBarcode))
+                                bool reconnectCameraRequested = false;
+                                using (FaceCaptureForm form = new FaceCaptureForm(ref controller, activeBarcode, completedCaptureCount))
                                 {
                                     IObserver observer = form;
                                     session.Model.Add(ref observer);
@@ -62,11 +64,19 @@ namespace CameraControl
                                     {
                                         Application.Run(form);
                                         scanAnotherBarcodeRequested = form.ScanAnotherBarcodeRequested;
+                                        reconnectCameraRequested = form.ReconnectCameraRequested;
+                                        completedCaptureCount = form.CompletedCaptureCount;
                                     }
                                     finally
                                     {
                                         session.Model.Remove(ref observer);
                                     }
+                                }
+
+                                if (reconnectCameraRequested)
+                                {
+                                    retryRequested = true;
+                                    break;
                                 }
 
                                 if (!scanAnotherBarcodeRequested)
@@ -84,7 +94,14 @@ namespace CameraControl
                                 {
                                     return false;
                                 }
+
+                                completedCaptureCount = 0;
                             }
+                        }
+
+                        if (retryRequested)
+                        {
+                            continue;
                         }
                     }
 

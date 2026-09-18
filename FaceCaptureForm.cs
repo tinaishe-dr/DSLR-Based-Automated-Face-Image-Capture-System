@@ -68,16 +68,22 @@ namespace CameraControl
         private readonly Button _captureButton = new Button();
         private readonly Button _cancelSessionButton = new Button();
         private readonly Button _changeStorageButton = new Button();
+        private readonly Button _reconnectCameraButton = new Button();
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private bool _captureInProgress;
+        private bool _cameraDisconnected;
+        private bool _controllerStoppedForDisconnect;
         private int _captureStepIndex;
 
         public bool ScanAnotherBarcodeRequested { get; private set; }
+        public bool ReconnectCameraRequested { get; private set; }
+        public int CompletedCaptureCount { get { return _captureStepIndex; } }
 
-        public FaceCaptureForm(ref CameraController controller, string sessionBarcode)
+        public FaceCaptureForm(ref CameraController controller, string sessionBarcode, int completedCaptureCount)
         {
             _controller = controller;
             _sessionBarcode = sessionBarcode;
+            _captureStepIndex = Math.Max(0, Math.Min(completedCaptureCount, CaptureSteps.Length));
             Text = "Face Capture";
             MinimumSize = new Size(900, 620);
             Size = new Size(1120, 760);
@@ -218,11 +224,26 @@ namespace CameraControl
             _changeStorageButton.Cursor = Cursors.Hand;
             _changeStorageButton.Click += ChangeStorageButton_Click;
 
+            _reconnectCameraButton.Text = "RECONNECT CAMERA";
+            _reconnectCameraButton.Width = 210;
+            _reconnectCameraButton.Height = 32;
+            _reconnectCameraButton.Left = 436;
+            _reconnectCameraButton.Top = 42;
+            _reconnectCameraButton.FlatStyle = FlatStyle.Flat;
+            _reconnectCameraButton.FlatAppearance.BorderSize = 0;
+            _reconnectCameraButton.BackColor = Color.FromArgb(37, 99, 235);
+            _reconnectCameraButton.ForeColor = Color.White;
+            _reconnectCameraButton.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+            _reconnectCameraButton.Cursor = Cursors.Hand;
+            _reconnectCameraButton.Visible = false;
+            _reconnectCameraButton.Click += ReconnectCameraButton_Click;
+
             capturePanel.Resize += delegate { _downloadFolderLabel.Width = capturePanel.ClientSize.Width - _downloadFolderLabel.Left - 28; };
             capturePanel.Controls.Add(_captureButton);
             capturePanel.Controls.Add(_cancelSessionButton);
             capturePanel.Controls.Add(_downloadFolderLabel);
             capturePanel.Controls.Add(_changeStorageButton);
+            capturePanel.Controls.Add(_reconnectCameraButton);
 
             _statusLabel.Dock = DockStyle.Bottom;
             _statusLabel.Height = 56;
@@ -336,7 +357,12 @@ namespace CameraControl
                     break;
 
                 case CameraEvent.Type.ERROR:
-                    if (_captureInProgress)
+                    uint error = unchecked((uint)e.GetArg().ToInt64());
+                    if (IsCameraConnectionError(error))
+                    {
+                        MarkCameraDisconnected(false);
+                    }
+                    else if (_captureInProgress)
                     {
                         CaptureTransferGate.CancelPendingCapture();
                         FinishCapture("The photo could not be downloaded to this PC. Check the camera connection and storage folder, then retry.", Color.FromArgb(248, 113, 113));
@@ -358,15 +384,7 @@ namespace CameraControl
                     break;
 
                 case CameraEvent.Type.SHUT_DOWN:
-                    _captureTimeoutTimer.Stop();
-                    CaptureTransferGate.CancelPendingCapture();
-                    CaptureStorage.ClearPendingDestinationFileName();
-                    _captureInProgress = false;
-                    _cameraLabel.Text = "● CAMERA DISCONNECTED";
-                    _cameraLabel.ForeColor = Color.FromArgb(248, 113, 113);
-                    _captureButton.Enabled = false;
-                    _changeStorageButton.Enabled = true;
-                    SetStatus("Camera disconnected. Reconnect it to continue.", Color.FromArgb(248, 113, 113));
+                    MarkCameraDisconnected(true);
                     break;
             }
         }
@@ -376,20 +394,23 @@ namespace CameraControl
             _captureTimeoutTimer.Stop();
             CaptureTransferGate.CancelPendingCapture();
             CaptureStorage.ClearPendingDestinationFileName();
-            _actionSource.FireEvent(ActionEvent.Command.END_EVF, IntPtr.Zero);
-            if (!_controller.GetModel().isTypeDS)
+            if (!_controllerStoppedForDisconnect)
             {
-                _actionSource.FireEvent(ActionEvent.Command.REMOTESHOOTING_STOP, IntPtr.Zero);
-            }
-            _actionSource.FireEvent(ActionEvent.Command.PRESS_OFF, IntPtr.Zero);
+                _actionSource.FireEvent(ActionEvent.Command.END_EVF, IntPtr.Zero);
+                if (!_controller.GetModel().isTypeDS)
+                {
+                    _actionSource.FireEvent(ActionEvent.Command.REMOTESHOOTING_STOP, IntPtr.Zero);
+                }
+                _actionSource.FireEvent(ActionEvent.Command.PRESS_OFF, IntPtr.Zero);
 
-            // A cancellation returns to barcode scanning while keeping the
-            // established camera session available for the next subject. The
-            // Canon sample's CLOSING command waits for its worker thread and
-            // can block the user interface during active live view.
-            if (!ScanAnotherBarcodeRequested)
-            {
-                _actionSource.FireEvent(ActionEvent.Command.CLOSING, IntPtr.Zero);
+                // A cancellation returns to barcode scanning while keeping the
+                // established camera session available for the next subject. The
+                // Canon sample's CLOSING command waits for its worker thread and
+                // can block the user interface during active live view.
+                if (!ScanAnotherBarcodeRequested)
+                {
+                    _actionSource.FireEvent(ActionEvent.Command.CLOSING, IntPtr.Zero);
+                }
             }
 
             IObserver observer = _liveView;
@@ -467,9 +488,55 @@ namespace CameraControl
             }
         }
 
+        private void ReconnectCameraButton_Click(object sender, EventArgs e)
+        {
+            if (!_cameraDisconnected)
+            {
+                return;
+            }
+
+            ReconnectCameraRequested = true;
+            _reconnectCameraButton.Enabled = false;
+            SetStatus("Reconnecting to the camera…", Color.FromArgb(191, 219, 254));
+            Close();
+        }
+
         private void UpdateDownloadFolderLabel()
         {
             _downloadFolderLabel.Text = "Session folder: " + CaptureStorage.GetSubjectFolder(_sessionBarcode);
+        }
+
+        private void MarkCameraDisconnected(bool controllerStopped)
+        {
+            if (_cameraDisconnected)
+            {
+                _controllerStoppedForDisconnect = _controllerStoppedForDisconnect || controllerStopped;
+                return;
+            }
+
+            _cameraDisconnected = true;
+            _controllerStoppedForDisconnect = controllerStopped;
+            _captureTimeoutTimer.Stop();
+            CaptureTransferGate.CancelPendingCapture();
+            CaptureStorage.ClearPendingDestinationFileName();
+            _captureInProgress = false;
+            _cameraLabel.Text = "● CAMERA DISCONNECTED";
+            _cameraLabel.ForeColor = Color.FromArgb(248, 113, 113);
+            _captureButton.Enabled = false;
+            _changeStorageButton.Visible = false;
+            _reconnectCameraButton.Visible = true;
+            _reconnectCameraButton.Enabled = true;
+            SetStatus("Camera disconnected. Turn it on or reconnect USB, then select Reconnect Camera.", Color.FromArgb(248, 113, 113));
+        }
+
+        private static bool IsCameraConnectionError(uint error)
+        {
+            uint errorId = error & EDSDKLib.EDSDK.EDS_ERRORID_MASK;
+            return errorId == EDSDKLib.EDSDK.EDS_ERR_DEVICE_NOT_FOUND ||
+                   errorId == EDSDKLib.EDSDK.EDS_ERR_DEVICE_INVALID ||
+                   errorId == EDSDKLib.EDSDK.EDS_ERR_INVALID_HANDLE ||
+                   errorId == EDSDKLib.EDSDK.EDS_ERR_COMM_DISCONNECTED ||
+                   errorId == EDSDKLib.EDSDK.EDS_ERR_COMM_USB_BUS_ERR;
         }
 
         private bool IsCaptureGuideComplete
