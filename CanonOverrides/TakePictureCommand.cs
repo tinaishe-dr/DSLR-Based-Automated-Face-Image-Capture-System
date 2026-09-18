@@ -21,10 +21,19 @@ namespace CameraControl
 
             if (err == EDSDKLib.EDSDK.EDS_ERR_OK)
             {
-                err = EDSDKLib.EDSDK.EdsSendCommand(
+                uint shutterReleaseError = EDSDKLib.EDSDK.EdsSendCommand(
                     _model.Camera,
                     EDSDKLib.EDSDK.CameraCommand_PressShutterButton,
                     (int)EDSDKLib.EDSDK.EdsShutterButton.CameraCommand_ShutterButton_OFF);
+
+                // The EOS 70D can return Not Supported while releasing the
+                // shutter even though it accepted the capture and will send
+                // the image-transfer event. Keep that transfer pending.
+                if (shutterReleaseError != EDSDKLib.EDSDK.EDS_ERR_OK &&
+                    shutterReleaseError != EDSDKLib.EDSDK.EDS_ERR_NOT_SUPPORTED)
+                {
+                    err = shutterReleaseError;
+                }
             }
 
             if (err == EDSDKLib.EDSDK.EDS_ERR_DEVICE_BUSY)

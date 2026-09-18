@@ -335,9 +335,13 @@ namespace CameraControl
                     FinishCapture("The camera is busy. Please try the capture again.", Color.FromArgb(251, 191, 36));
                     break;
 
-                //case CameraEvent.Type.ERROR:
-                //    FinishCapture("Camera error 0x" + e.GetArg().ToInt64().ToString("X") + ". Check the camera and download folder, then try again.", Color.FromArgb(248, 113, 113));
-                //    break;
+                case CameraEvent.Type.ERROR:
+                    if (_captureInProgress)
+                    {
+                        CaptureTransferGate.CancelPendingCapture();
+                        FinishCapture("The photo could not be downloaded to this PC. Check the camera connection and storage folder, then retry.", Color.FromArgb(248, 113, 113));
+                    }
+                    break;
 
                 case CameraEvent.Type.DOWNLOAD_START:
                     _captureTimeoutTimer.Stop();
