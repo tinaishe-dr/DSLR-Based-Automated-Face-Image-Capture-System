@@ -56,7 +56,11 @@ namespace CameraControl
                             {
                                 bool scanAnotherBarcodeRequested = false;
                                 bool reconnectCameraRequested = false;
-                                using (FaceCaptureForm form = new FaceCaptureForm(ref controller, activeBarcode, completedCaptureCount))
+                                using (FaceCaptureForm form = new FaceCaptureForm(
+                                    ref controller,
+                                    activeBarcode,
+                                    completedCaptureCount,
+                                    session.CameraName))
                                 {
                                     IObserver observer = form;
                                     session.Model.Add(ref observer);
