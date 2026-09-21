@@ -12,6 +12,8 @@ PR #2 adds a **Take Photo** control. Each photo is transferred to the PC and sav
 
 The application now opens at **Scan Barcode to Start Session**, even when the Canon camera is not connected. Most USB barcode scanners work as a keyboard: scan the subject barcode and the scanner's Enter or Tab suffix starts the session. The accepted barcode is shown on the live-view screen for that session.
 
+The barcode screen shows the current storage location and previews the subject's session-folder path as the barcode is entered. Select **Change Storage Folder** before starting the session to choose a different writable location.
+
 After a successful scan, Face Capture checks for the Canon camera. If it is not ready, the app keeps the accepted session barcode and shows a **Retry Camera Connection** button rather than closing the application. If that subject's folder already exists, the operator must choose whether to replace its existing JPG images. Choosing **No** returns to barcode scanning without changing the folder; choosing **Yes** clears its old JPG images so the replacement session contains only its new six captures.
 
 ## Guided captures

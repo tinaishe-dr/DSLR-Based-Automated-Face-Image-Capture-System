@@ -10,7 +10,10 @@ namespace CameraControl
     {
         private readonly TextBox _barcodeTextBox = new TextBox();
         private readonly Label _statusLabel = new Label();
+        private readonly Label _storageLocationLabel = new Label();
+        private readonly Label _sessionFolderLabel = new Label();
         private readonly Button _startButton = new Button();
+        private readonly Button _changeStorageButton = new Button();
 
         public string SessionBarcode { get; private set; }
 
@@ -88,6 +91,7 @@ namespace CameraControl
             _barcodeTextBox.ForeColor = Color.FromArgb(15, 23, 42);
             _barcodeTextBox.BorderStyle = BorderStyle.FixedSingle;
             _barcodeTextBox.KeyDown += BarcodeTextBox_KeyDown;
+            _barcodeTextBox.TextChanged += BarcodeTextBox_TextChanged;
 
             _startButton.Dock = DockStyle.Top;
             _startButton.Height = 46;
@@ -108,6 +112,54 @@ namespace CameraControl
             _statusLabel.Font = new Font("Segoe UI", 10F);
             _statusLabel.ForeColor = Color.FromArgb(148, 163, 184);
 
+            Panel storagePanel = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 86,
+                BackColor = Color.FromArgb(30, 41, 59)
+            };
+            _storageLocationLabel.Left = 12;
+            _storageLocationLabel.Top = 5;
+            _storageLocationLabel.Height = 20;
+            _storageLocationLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            _storageLocationLabel.AutoEllipsis = true;
+            _storageLocationLabel.TextAlign = ContentAlignment.MiddleCenter;
+            _storageLocationLabel.Font = new Font("Segoe UI", 8.5F);
+            _storageLocationLabel.ForeColor = Color.FromArgb(203, 213, 225);
+
+            _sessionFolderLabel.Left = 12;
+            _sessionFolderLabel.Top = 26;
+            _sessionFolderLabel.Height = 20;
+            _sessionFolderLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            _sessionFolderLabel.AutoEllipsis = true;
+            _sessionFolderLabel.TextAlign = ContentAlignment.MiddleCenter;
+            _sessionFolderLabel.Font = new Font("Segoe UI", 8.5F);
+            _sessionFolderLabel.ForeColor = Color.FromArgb(191, 219, 254);
+
+            _changeStorageButton.Text = "CHANGE STORAGE FOLDER";
+            _changeStorageButton.Width = 210;
+            _changeStorageButton.Height = 30;
+            _changeStorageButton.Top = 51;
+            _changeStorageButton.FlatStyle = FlatStyle.Flat;
+            _changeStorageButton.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
+            _changeStorageButton.BackColor = Color.FromArgb(15, 23, 42);
+            _changeStorageButton.ForeColor = Color.FromArgb(219, 234, 254);
+            _changeStorageButton.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+            _changeStorageButton.Cursor = Cursors.Hand;
+            _changeStorageButton.Click += ChangeStorageButton_Click;
+
+            storagePanel.Resize += delegate
+            {
+                _storageLocationLabel.Width = storagePanel.ClientSize.Width - 24;
+                _sessionFolderLabel.Width = storagePanel.ClientSize.Width - 24;
+                _changeStorageButton.Left = (storagePanel.ClientSize.Width - _changeStorageButton.Width) / 2;
+            };
+            storagePanel.Controls.Add(_storageLocationLabel);
+            storagePanel.Controls.Add(_sessionFolderLabel);
+            storagePanel.Controls.Add(_changeStorageButton);
+            UpdateStorageLabels();
+
+            content.Controls.Add(storagePanel);
             content.Controls.Add(_statusLabel);
             content.Controls.Add(_startButton);
             content.Controls.Add(_barcodeTextBox);
@@ -138,9 +190,44 @@ namespace CameraControl
             }
         }
 
+        private void BarcodeTextBox_TextChanged(object sender, EventArgs e)
+        {
+            UpdateStorageLabels();
+        }
+
         private void StartButton_Click(object sender, EventArgs e)
         {
             StartSession();
+        }
+
+        private void ChangeStorageButton_Click(object sender, EventArgs e)
+        {
+            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+            {
+                dialog.Description = "Choose where Face Capture should save session folders";
+                dialog.SelectedPath = CaptureStorage.DownloadFolder;
+                dialog.ShowNewFolderButton = true;
+
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                string configuredFolder;
+                string errorMessage;
+                if (!CaptureStorage.TrySetDownloadFolder(dialog.SelectedPath, out configuredFolder, out errorMessage))
+                {
+                    _statusLabel.Text = errorMessage;
+                    _statusLabel.ForeColor = Color.FromArgb(248, 113, 113);
+                    FocusBarcodeInput();
+                    return;
+                }
+
+                UpdateStorageLabels();
+                _statusLabel.Text = "Storage folder updated. Scan a barcode to start a session.";
+                _statusLabel.ForeColor = Color.FromArgb(74, 222, 128);
+                FocusBarcodeInput();
+            }
         }
 
         private void StartSession()
@@ -203,6 +290,16 @@ namespace CameraControl
             _statusLabel.ForeColor = Color.FromArgb(248, 113, 113);
             FocusBarcodeInput();
             return false;
+        }
+
+        private void UpdateStorageLabels()
+        {
+            _storageLocationLabel.Text = "Storage location: " + CaptureStorage.DownloadFolder;
+
+            string barcode = _barcodeTextBox.Text.Trim();
+            _sessionFolderLabel.Text = string.IsNullOrWhiteSpace(barcode)
+                ? "Session folder: scan a barcode to preview the subject folder"
+                : "Session folder: " + CaptureStorage.GetSubjectFolder(barcode);
         }
 
         private void FocusBarcodeInput()
