@@ -14,6 +14,7 @@ namespace CameraControl
         private static string _downloadFolder = LoadDownloadFolder();
         private static string _pendingCaptureFileName = string.Empty;
         private static string _pendingCaptureFolder = string.Empty;
+        private static bool _pendingReplaceExistingFile;
 
         internal static string DownloadFolder
         {
@@ -37,7 +38,7 @@ namespace CameraControl
             }
         }
 
-        internal static string PrepareDestinationFileName(string subjectId, string view, int occurrence)
+        internal static string PrepareDestinationFileName(string subjectId, string view, int occurrence, bool replaceExistingFile)
         {
             string safeSubjectId = MakeSafeFileNamePart(subjectId, "subject");
             string safeView = MakeSafeFileNamePart(view, "View");
@@ -51,6 +52,7 @@ namespace CameraControl
             {
                 _pendingCaptureFileName = fileName;
                 _pendingCaptureFolder = subjectFolder;
+                _pendingReplaceExistingFile = replaceExistingFile;
             }
 
             return fileName;
@@ -81,12 +83,48 @@ namespace CameraControl
             return Path.Combine(DownloadFolder, safeSubjectId);
         }
 
+        internal static bool SubjectFolderExists(string subjectId)
+        {
+            return Directory.Exists(GetSubjectFolder(subjectId));
+        }
+
+        internal static bool TryOverrideSubjectFolder(string subjectId, out string subjectFolder, out string errorMessage)
+        {
+            subjectFolder = string.Empty;
+            errorMessage = string.Empty;
+
+            try
+            {
+                subjectFolder = GetSubjectFolder(subjectId);
+                Directory.CreateDirectory(subjectFolder);
+
+                foreach (string filePath in Directory.GetFiles(subjectFolder))
+                {
+                    string extension = Path.GetExtension(filePath);
+                    if (string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(extension, ".jpeg", StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Delete(filePath);
+                    }
+                }
+
+                VerifyWriteAccess(subjectFolder);
+                return true;
+            }
+            catch (Exception)
+            {
+                errorMessage = "Face Capture cannot replace the existing images for this subject. Close any open image files or choose another storage location.";
+                return false;
+            }
+        }
+
         internal static void ClearPendingDestinationFileName()
         {
             lock (SyncRoot)
             {
                 _pendingCaptureFileName = string.Empty;
                 _pendingCaptureFolder = string.Empty;
+                _pendingReplaceExistingFile = false;
             }
         }
 
@@ -94,12 +132,15 @@ namespace CameraControl
         {
             string fileName;
             string destinationFolder;
+            bool replaceExistingFile;
             lock (SyncRoot)
             {
                 fileName = _pendingCaptureFileName;
                 destinationFolder = _pendingCaptureFolder;
+                replaceExistingFile = _pendingReplaceExistingFile;
                 _pendingCaptureFileName = string.Empty;
                 _pendingCaptureFolder = string.Empty;
+                _pendingReplaceExistingFile = false;
             }
 
             if (string.IsNullOrWhiteSpace(destinationFolder))
@@ -128,7 +169,7 @@ namespace CameraControl
             string candidate = Path.Combine(destinationFolder, name + extension);
             int suffix = 1;
 
-            while (File.Exists(candidate))
+            while (!replaceExistingFile && File.Exists(candidate))
             {
                 candidate = Path.Combine(destinationFolder, name + "-" + suffix + extension);
                 suffix++;
