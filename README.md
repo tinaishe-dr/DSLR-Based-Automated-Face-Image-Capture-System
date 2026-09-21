@@ -16,7 +16,7 @@ After a successful scan, Face Capture checks for the Canon camera. If it is not 
 
 ## Guided captures
 
-Each active session guides the operator and subject through six required captures in order: **Frontal View**, **Left Profile**, **Right Profile**, then the same sequence a second time. The on-screen text advances only after a photo has downloaded successfully and identifies whether it is image 1 or 2 for that view. After the sixth image, the capture control is disabled until the operator cancels the completed session and scans the next barcode.
+Each active session guides the operator and subject through six required captures in order: **Frontal View**, **Left Profile**, **Right Profile**, then the same sequence a second time. The on-screen text and a spoken Windows voice prompt advance only after a photo has downloaded successfully and identify whether it is image 1 or 2 for that view. After the sixth image, the capture control is disabled until the operator cancels the completed session and scans the next barcode.
 
 Each session creates a subject folder directly inside the selected storage folder: `<storage folder>\<subjectID>\`. Captured images use the active barcode and guide step in their filenames: `subjectID_Front[1].jpg`, `subjectID_Left[1].jpg`, `subjectID_Right[1].jpg`, followed by the corresponding `[2]` files. For example, a session with barcode `ABC123` saves its first frontal image as `<storage folder>\ABC123\ABC123_Front[1].jpg`. If a file with that exact name already exists in that subject's folder, Face Capture adds a suffix to preserve the existing image.
 

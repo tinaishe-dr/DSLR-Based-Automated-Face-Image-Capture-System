@@ -71,6 +71,7 @@ namespace CameraControl
         private readonly Button _reconnectCameraButton = new Button();
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private readonly Timer _connectionCheckTimer = new Timer { Interval = 2000 };
+        private readonly CaptureVoicePrompts _voicePrompts = new CaptureVoicePrompts();
         private bool _captureInProgress;
         private bool _cameraDisconnected;
         private bool _controllerStoppedForDisconnect;
@@ -296,6 +297,7 @@ namespace CameraControl
 
             _captureButton.Enabled = true;
             SetStatus("Session " + _sessionBarcode + " is ready. Follow the on-screen guide for capture 1 of 6.", Color.FromArgb(203, 213, 225));
+            SpeakCurrentCaptureGuide();
         }
 
         private void CaptureButton_Click(object sender, EventArgs e)
@@ -331,6 +333,7 @@ namespace CameraControl
         private void CancelSessionButton_Click(object sender, EventArgs e)
         {
             _captureTimeoutTimer.Stop();
+            _voicePrompts.Stop();
             CaptureTransferGate.CancelPendingCapture();
             CaptureStorage.ClearPendingDestinationFileName();
             _captureButton.Enabled = false;
@@ -399,6 +402,7 @@ namespace CameraControl
         {
             _captureTimeoutTimer.Stop();
             _connectionCheckTimer.Stop();
+            _voicePrompts.Dispose();
             CaptureTransferGate.CancelPendingCapture();
             CaptureStorage.ClearPendingDestinationFileName();
             if (!_controllerStoppedForDisconnect)
@@ -539,6 +543,7 @@ namespace CameraControl
             _controllerStoppedForDisconnect = controllerStopped;
             _captureTimeoutTimer.Stop();
             _connectionCheckTimer.Stop();
+            _voicePrompts.Stop();
             CaptureTransferGate.CancelPendingCapture();
             CaptureStorage.ClearPendingDestinationFileName();
             _captureInProgress = false;
@@ -581,11 +586,26 @@ namespace CameraControl
             {
                 _captureButton.Enabled = false;
                 SetStatus("All six required captures are complete. End Session to begin the next subject.", Color.FromArgb(74, 222, 128));
+                _voicePrompts.Speak("All six required captures are complete. You may end the session.");
                 return;
             }
 
             _captureButton.Enabled = true;
             SetStatus("Photo saved. Next required capture: " + CaptureSteps[_captureStepIndex] + ".", Color.FromArgb(74, 222, 128));
+            SpeakCurrentCaptureGuide();
+        }
+
+        private void SpeakCurrentCaptureGuide()
+        {
+            if (IsCaptureGuideComplete)
+            {
+                return;
+            }
+
+            _voicePrompts.Speak(
+                "Capture " + (_captureStepIndex + 1) + " of " + CaptureSteps.Length + ". " +
+                CaptureSteps[_captureStepIndex] + ". " +
+                CaptureInstructions[_captureStepIndex]);
         }
 
         private void UpdateCaptureGuide()
