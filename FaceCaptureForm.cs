@@ -228,8 +228,8 @@ namespace CameraControl
             _changeStorageButton.BackColor = Color.FromArgb(30, 41, 59);
             _changeStorageButton.ForeColor = Color.FromArgb(219, 234, 254);
             _changeStorageButton.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
-            _changeStorageButton.Cursor = Cursors.Hand;
-            _changeStorageButton.Click += ChangeStorageButton_Click;
+            _changeStorageButton.Cursor = Cursors.Default;
+            _changeStorageButton.Enabled = false;
 
             _retakePhotoButton.Text = "RETAKE PHOTO";
             _retakePhotoButton.Width = 180;
@@ -473,7 +473,7 @@ namespace CameraControl
             _captureInProgress = false;
             CaptureStorage.ClearPendingDestinationFileName();
             _captureButton.Enabled = CanCaptureCurrentStep;
-            _changeStorageButton.Enabled = !HasRetakeSelection;
+            _changeStorageButton.Enabled = false;
             _retakePhotoButton.Enabled = CanRetakePhoto;
             SetStatus(text, color);
         }
@@ -489,7 +489,7 @@ namespace CameraControl
             _captureInProgress = false;
             CaptureStorage.ClearPendingDestinationFileName();
             _captureButton.Enabled = CanCaptureCurrentStep;
-            _changeStorageButton.Enabled = !HasRetakeSelection;
+            _changeStorageButton.Enabled = false;
             _retakePhotoButton.Enabled = CanRetakePhoto;
             SetStatus(
                 "The camera captured an image but did not send a file to this PC. The photo may be on the SD card; try again after checking the connection.",
@@ -508,44 +508,6 @@ namespace CameraControl
             _actionSource.FireEvent(
                 ActionEvent.Command.GET_PROPERTY,
                 (IntPtr)EDSDKLib.EDSDK.PropID_BatteryLevel);
-        }
-
-        private void ChangeStorageButton_Click(object sender, EventArgs e)
-        {
-            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
-            {
-                dialog.Description = "Choose where Face Capture should save photos";
-                dialog.SelectedPath = CaptureStorage.DownloadFolder;
-                dialog.ShowNewFolderButton = true;
-
-                if (dialog.ShowDialog(this) != DialogResult.OK)
-                {
-                    return;
-                }
-
-                string configuredFolder;
-                string errorMessage;
-                if (!CaptureStorage.TrySetDownloadFolder(dialog.SelectedPath, out configuredFolder, out errorMessage))
-                {
-                    SetStatus(errorMessage, Color.FromArgb(248, 113, 113));
-                    return;
-                }
-
-                string subjectFolder;
-                if (!CaptureStorage.TryEnsureSubjectFolder(_sessionBarcode, out subjectFolder, out errorMessage))
-                {
-                    _captureButton.Enabled = false;
-                    _retakePhotoButton.Enabled = false;
-                    UpdateDownloadFolderLabel();
-                    SetStatus(errorMessage, Color.FromArgb(248, 113, 113));
-                    return;
-                }
-
-                UpdateDownloadFolderLabel();
-                _captureButton.Enabled = CanCaptureCurrentStep;
-                _retakePhotoButton.Enabled = CanRetakePhoto;
-                SetStatus("Photos for this session will now save to: " + subjectFolder, Color.FromArgb(74, 222, 128));
-            }
         }
 
         private void RetakePhotoButton_Click(object sender, EventArgs e)
@@ -682,7 +644,7 @@ namespace CameraControl
             {
                 _retakeStepIndex = -1;
                 _captureButton.Text = "TAKE PHOTO";
-                _changeStorageButton.Enabled = true;
+                _changeStorageButton.Enabled = false;
                 _retakePhotoButton.Enabled = CanRetakePhoto;
                 UpdateCaptureGuide();
 
@@ -701,7 +663,7 @@ namespace CameraControl
             }
 
             _captureStepIndex++;
-            _changeStorageButton.Enabled = true;
+            _changeStorageButton.Enabled = false;
             _retakePhotoButton.Enabled = CanRetakePhoto;
             UpdateCaptureGuide();
 
