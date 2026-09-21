@@ -231,7 +231,7 @@ namespace CameraControl
             _changeStorageButton.Cursor = Cursors.Default;
             _changeStorageButton.Enabled = false;
 
-            _retakePhotoButton.Text = "RETAKE PHOTO";
+            _retakePhotoButton.Text = "RETAKE A PHOTO";
             _retakePhotoButton.Width = 180;
             _retakePhotoButton.Height = 32;
             _retakePhotoButton.Left = 660;
