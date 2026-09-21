@@ -69,6 +69,7 @@ namespace CameraControl
         private readonly Button _captureButton = new Button();
         private readonly Button _cancelSessionButton = new Button();
         private readonly Button _changeStorageButton = new Button();
+        private readonly Button _retakePhotoButton = new Button();
         private readonly Button _reconnectCameraButton = new Button();
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private readonly Timer _connectionCheckTimer = new Timer { Interval = 2000 };
@@ -77,6 +78,7 @@ namespace CameraControl
         private bool _cameraDisconnected;
         private bool _controllerStoppedForDisconnect;
         private int _captureStepIndex;
+        private int _retakeStepIndex = -1;
 
         public bool ScanAnotherBarcodeRequested { get; private set; }
         public bool ReconnectCameraRequested { get; private set; }
@@ -229,6 +231,20 @@ namespace CameraControl
             _changeStorageButton.Cursor = Cursors.Hand;
             _changeStorageButton.Click += ChangeStorageButton_Click;
 
+            _retakePhotoButton.Text = "RETAKE PHOTO";
+            _retakePhotoButton.Width = 180;
+            _retakePhotoButton.Height = 32;
+            _retakePhotoButton.Left = 660;
+            _retakePhotoButton.Top = 42;
+            _retakePhotoButton.FlatStyle = FlatStyle.Flat;
+            _retakePhotoButton.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
+            _retakePhotoButton.BackColor = Color.FromArgb(30, 41, 59);
+            _retakePhotoButton.ForeColor = Color.FromArgb(219, 234, 254);
+            _retakePhotoButton.Font = new Font("Segoe UI Semibold", 8.5F, FontStyle.Bold);
+            _retakePhotoButton.Cursor = Cursors.Hand;
+            _retakePhotoButton.Enabled = false;
+            _retakePhotoButton.Click += RetakePhotoButton_Click;
+
             _reconnectCameraButton.Text = "RECONNECT CAMERA";
             _reconnectCameraButton.Width = 210;
             _reconnectCameraButton.Height = 32;
@@ -248,6 +264,7 @@ namespace CameraControl
             capturePanel.Controls.Add(_cancelSessionButton);
             capturePanel.Controls.Add(_downloadFolderLabel);
             capturePanel.Controls.Add(_changeStorageButton);
+            capturePanel.Controls.Add(_retakePhotoButton);
             capturePanel.Controls.Add(_reconnectCameraButton);
 
             _statusLabel.Dock = DockStyle.Bottom;
@@ -293,29 +310,39 @@ namespace CameraControl
             if (!subjectFolderReady)
             {
                 _captureButton.Enabled = false;
+                _retakePhotoButton.Enabled = false;
                 SetStatus(errorMessage, Color.FromArgb(248, 113, 113));
                 return;
             }
 
-            _captureButton.Enabled = true;
-            SetStatus("Session " + _sessionBarcode + " is ready. Follow the on-screen guide for capture 1 of 6.", Color.FromArgb(203, 213, 225));
+            _captureButton.Enabled = CanCaptureCurrentStep;
+            _retakePhotoButton.Enabled = CanRetakePhoto;
+            if (IsCaptureGuideComplete)
+            {
+                SetStatus("All six required captures are complete. Select Retake Photo to replace an image.", Color.FromArgb(74, 222, 128));
+                return;
+            }
+
+            SetStatus("Session " + _sessionBarcode + " is ready. Follow the on-screen guide for capture " + (_captureStepIndex + 1) + " of 6.", Color.FromArgb(203, 213, 225));
             SpeakCurrentCaptureGuide();
         }
 
         private void CaptureButton_Click(object sender, EventArgs e)
         {
-            if (_captureInProgress || IsCaptureGuideComplete)
+            if (_captureInProgress || !CanCaptureCurrentStep)
             {
                 return;
             }
 
+            int captureStep = CurrentCaptureStepIndex;
             string fileName;
             try
             {
                 fileName = CaptureStorage.PrepareDestinationFileName(
                     _sessionBarcode,
-                    CaptureFileViews[_captureStepIndex],
-                    CaptureFileOccurrences[_captureStepIndex]);
+                    CaptureFileViews[captureStep],
+                    CaptureFileOccurrences[captureStep],
+                    HasRetakeSelection);
             }
             catch (Exception)
             {
@@ -327,6 +354,7 @@ namespace CameraControl
             _captureInProgress = true;
             _captureButton.Enabled = false;
             _changeStorageButton.Enabled = false;
+            _retakePhotoButton.Enabled = false;
             _captureTimeoutTimer.Start();
             SetStatus("Capturing " + fileName + "…", Color.FromArgb(191, 219, 254));
             _actionSource.FireEvent(ActionEvent.Command.TAKE_PICTURE, IntPtr.Zero);
@@ -340,6 +368,7 @@ namespace CameraControl
             CaptureStorage.ClearPendingDestinationFileName();
             _captureButton.Enabled = false;
             _changeStorageButton.Enabled = false;
+            _retakePhotoButton.Enabled = false;
             _cancelSessionButton.Enabled = false;
             ScanAnotherBarcodeRequested = true;
             SetStatus("Cancelling session and returning to barcode scan…", Color.FromArgb(191, 219, 254));
@@ -443,8 +472,9 @@ namespace CameraControl
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
             CaptureStorage.ClearPendingDestinationFileName();
-            _captureButton.Enabled = !IsCaptureGuideComplete;
-            _changeStorageButton.Enabled = true;
+            _captureButton.Enabled = CanCaptureCurrentStep;
+            _changeStorageButton.Enabled = !HasRetakeSelection;
+            _retakePhotoButton.Enabled = CanRetakePhoto;
             SetStatus(text, color);
         }
 
@@ -458,8 +488,9 @@ namespace CameraControl
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
             CaptureStorage.ClearPendingDestinationFileName();
-            _captureButton.Enabled = !IsCaptureGuideComplete;
-            _changeStorageButton.Enabled = true;
+            _captureButton.Enabled = CanCaptureCurrentStep;
+            _changeStorageButton.Enabled = !HasRetakeSelection;
+            _retakePhotoButton.Enabled = CanRetakePhoto;
             SetStatus(
                 "The camera captured an image but did not send a file to this PC. The photo may be on the SD card; try again after checking the connection.",
                 Color.FromArgb(248, 113, 113));
@@ -504,15 +535,48 @@ namespace CameraControl
                 if (!CaptureStorage.TryEnsureSubjectFolder(_sessionBarcode, out subjectFolder, out errorMessage))
                 {
                     _captureButton.Enabled = false;
+                    _retakePhotoButton.Enabled = false;
                     UpdateDownloadFolderLabel();
                     SetStatus(errorMessage, Color.FromArgb(248, 113, 113));
                     return;
                 }
 
                 UpdateDownloadFolderLabel();
-                _captureButton.Enabled = !IsCaptureGuideComplete;
+                _captureButton.Enabled = CanCaptureCurrentStep;
+                _retakePhotoButton.Enabled = CanRetakePhoto;
                 SetStatus("Photos for this session will now save to: " + subjectFolder, Color.FromArgb(74, 222, 128));
             }
+        }
+
+        private void RetakePhotoButton_Click(object sender, EventArgs e)
+        {
+            if (!CanRetakePhoto)
+            {
+                return;
+            }
+
+            using (RetakeCaptureDialog dialog = new RetakeCaptureDialog(GetCompletedCaptureLabels()))
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                _retakeStepIndex = dialog.CaptureStepIndex;
+            }
+
+            if (_retakeStepIndex < 0)
+            {
+                return;
+            }
+
+            _captureButton.Text = "RETAKE PHOTO";
+            _captureButton.Enabled = true;
+            _changeStorageButton.Enabled = false;
+            _retakePhotoButton.Enabled = false;
+            UpdateCaptureGuide();
+            SetStatus("Retake selected. Position the subject, then select Retake Photo.", Color.FromArgb(251, 191, 36));
+            SpeakCurrentCaptureGuide();
         }
 
         private void ReconnectCameraButton_Click(object sender, EventArgs e)
@@ -553,6 +617,7 @@ namespace CameraControl
             _cameraLabel.ForeColor = Color.FromArgb(248, 113, 113);
             _captureButton.Enabled = false;
             _changeStorageButton.Visible = false;
+            _retakePhotoButton.Enabled = false;
             _reconnectCameraButton.Visible = true;
             _reconnectCameraButton.Enabled = true;
             SetStatus("Camera disconnected. Turn it on or reconnect USB, then select Reconnect Camera.", Color.FromArgb(248, 113, 113));
@@ -576,12 +641,68 @@ namespace CameraControl
             }
         }
 
+        private bool HasRetakeSelection
+        {
+            get
+            {
+                return _retakeStepIndex >= 0;
+            }
+        }
+
+        private int CurrentCaptureStepIndex
+        {
+            get
+            {
+                return HasRetakeSelection ? _retakeStepIndex : _captureStepIndex;
+            }
+        }
+
+        private bool CanCaptureCurrentStep
+        {
+            get
+            {
+                return !_cameraDisconnected && (HasRetakeSelection || !IsCaptureGuideComplete);
+            }
+        }
+
+        private bool CanRetakePhoto
+        {
+            get
+            {
+                return !_cameraDisconnected && !_captureInProgress && !HasRetakeSelection && _captureStepIndex > 0;
+            }
+        }
+
         private void CompleteCurrentCapture()
         {
             _captureTimeoutTimer.Stop();
             _captureInProgress = false;
+
+            if (HasRetakeSelection)
+            {
+                _retakeStepIndex = -1;
+                _captureButton.Text = "TAKE PHOTO";
+                _changeStorageButton.Enabled = true;
+                _retakePhotoButton.Enabled = CanRetakePhoto;
+                UpdateCaptureGuide();
+
+                if (IsCaptureGuideComplete)
+                {
+                    _captureButton.Enabled = false;
+                    SetStatus("Photo replaced. All six required captures are complete.", Color.FromArgb(74, 222, 128));
+                    _voicePrompts.Speak("Photo replaced. All six required captures are complete.");
+                    return;
+                }
+
+                _captureButton.Enabled = true;
+                SetStatus("Photo replaced. Continue with capture " + (_captureStepIndex + 1) + " of 6.", Color.FromArgb(74, 222, 128));
+                SpeakCurrentCaptureGuide();
+                return;
+            }
+
             _captureStepIndex++;
             _changeStorageButton.Enabled = true;
+            _retakePhotoButton.Enabled = CanRetakePhoto;
             UpdateCaptureGuide();
 
             if (IsCaptureGuideComplete)
@@ -599,20 +720,23 @@ namespace CameraControl
 
         private void SpeakCurrentCaptureGuide()
         {
-            if (IsCaptureGuideComplete)
+            if (IsCaptureGuideComplete && !HasRetakeSelection)
             {
                 return;
             }
 
+            int captureStep = CurrentCaptureStepIndex;
+            string promptType = HasRetakeSelection ? "Retake capture " : "Capture ";
+
             _voicePrompts.Speak(
-                "Capture " + (_captureStepIndex + 1) + " of " + CaptureSteps.Length + ". " +
-                CaptureSteps[_captureStepIndex] + ". " +
-                CaptureInstructions[_captureStepIndex]);
+                promptType + (captureStep + 1) + " of " + CaptureSteps.Length + ". " +
+                CaptureSteps[captureStep] + ". " +
+                CaptureInstructions[captureStep]);
         }
 
         private void UpdateCaptureGuide()
         {
-            if (IsCaptureGuideComplete)
+            if (IsCaptureGuideComplete && !HasRetakeSelection)
             {
                 _guideLabel.Text = "ALL REQUIRED CAPTURES COMPLETE";
                 _guideLabel.ForeColor = Color.FromArgb(74, 222, 128);
@@ -620,9 +744,22 @@ namespace CameraControl
                 return;
             }
 
-            _guideLabel.Text = "CAPTURE " + (_captureStepIndex + 1) + " OF " + CaptureSteps.Length + " - " + CaptureSteps[_captureStepIndex] + " (" + CaptureViewCounts[_captureStepIndex] + ")";
-            _guideLabel.ForeColor = Color.FromArgb(191, 219, 254);
-            _guideInstructionLabel.Text = CaptureInstructions[_captureStepIndex];
+            int captureStep = CurrentCaptureStepIndex;
+            string prefix = HasRetakeSelection ? "RETAKE " : string.Empty;
+            _guideLabel.Text = prefix + "CAPTURE " + (captureStep + 1) + " OF " + CaptureSteps.Length + " - " + CaptureSteps[captureStep] + " (" + CaptureViewCounts[captureStep] + ")";
+            _guideLabel.ForeColor = HasRetakeSelection ? Color.FromArgb(251, 191, 36) : Color.FromArgb(191, 219, 254);
+            _guideInstructionLabel.Text = CaptureInstructions[captureStep];
+        }
+
+        private string[] GetCompletedCaptureLabels()
+        {
+            string[] labels = new string[_captureStepIndex];
+            for (int index = 0; index < _captureStepIndex; index++)
+            {
+                labels[index] = "Capture " + (index + 1) + " of " + CaptureSteps.Length + " - " + CaptureSteps[index] + " (" + CaptureViewCounts[index] + ")";
+            }
+
+            return labels;
         }
     }
 }
