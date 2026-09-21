@@ -60,7 +60,7 @@ namespace CameraControl
         private readonly string _sessionBarcode;
         private readonly string _cameraName;
         private ActionSource _actionSource = new ActionSource();
-        private readonly EvfPictureBox _liveView = new EvfPictureBox();
+        private readonly SafeEvfPictureBox _liveView = new SafeEvfPictureBox();
         private readonly Label _statusLabel = new Label();
         private readonly Label _cameraLabel = new Label();
         private readonly Label _guideLabel = new Label();
