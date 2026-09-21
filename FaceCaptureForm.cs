@@ -19,11 +19,11 @@ namespace CameraControl
         private static readonly string[] CaptureInstructions =
         {
             "Face the camera directly and keep your head level.",
-            "Turn so the camera sees the left side of your face.",
-            "Turn so the camera sees the right side of your face.",
+            "Turn your head to the right so the camera sees the left side of your face.",
+            "Turn your head to the left so the camera sees the right side of your face.",
             "Face the camera directly and keep your head level.",
-            "Turn so the camera sees the left side of your face.",
-            "Turn so the camera sees the right side of your face."
+            "Turn your head to the right so the camera sees the left side of your face.",
+            "Turn your head to the left so the camera sees the right side of your face."
         };
 
         private static readonly string[] CaptureViewCounts =
