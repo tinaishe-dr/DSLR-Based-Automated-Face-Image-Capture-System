@@ -58,6 +58,7 @@ namespace CameraControl
 
         private readonly CameraController _controller;
         private readonly string _sessionBarcode;
+        private readonly string _cameraName;
         private ActionSource _actionSource = new ActionSource();
         private readonly EvfPictureBox _liveView = new EvfPictureBox();
         private readonly Label _statusLabel = new Label();
@@ -81,10 +82,11 @@ namespace CameraControl
         public bool ReconnectCameraRequested { get; private set; }
         public int CompletedCaptureCount { get { return _captureStepIndex; } }
 
-        public FaceCaptureForm(ref CameraController controller, string sessionBarcode, int completedCaptureCount)
+        public FaceCaptureForm(ref CameraController controller, string sessionBarcode, int completedCaptureCount, string cameraName)
         {
             _controller = controller;
             _sessionBarcode = sessionBarcode;
+            _cameraName = string.IsNullOrWhiteSpace(cameraName) ? "Canon camera" : cameraName;
             _captureStepIndex = Math.Max(0, Math.Min(completedCaptureCount, CaptureSteps.Length));
             Text = "Face Capture";
             MinimumSize = new Size(900, 620);
@@ -115,7 +117,7 @@ namespace CameraControl
             Label subtitle = new Label
             {
                 AutoSize = true,
-                Text = "Session: " + _sessionBarcode + " • Canon EOS 70D",
+                Text = "Session: " + _sessionBarcode + " • " + _cameraName,
                 Font = new Font("Segoe UI", 10F),
                 ForeColor = Color.FromArgb(191, 219, 254),
                 Location = new Point(29, 54)

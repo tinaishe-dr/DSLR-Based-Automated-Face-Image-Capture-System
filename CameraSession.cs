@@ -15,10 +15,12 @@ namespace CameraControl
 
         internal CameraModel Model { get; private set; }
         internal CameraController Controller { get; private set; }
+        internal string CameraName { get; private set; }
 
-        private CameraSession(IntPtr camera)
+        private CameraSession(IntPtr camera, string cameraName)
         {
             _camera = camera;
+            CameraName = cameraName;
             CameraModel model = new CameraModel(camera);
             Model = model;
             Controller = new CameraController(ref model);
@@ -35,6 +37,7 @@ namespace CameraControl
             IntPtr cameraList = IntPtr.Zero;
             IntPtr camera = IntPtr.Zero;
             CameraSession openedSession = null;
+            string cameraName = "Canon camera";
 
             try
             {
@@ -58,6 +61,10 @@ namespace CameraControl
                 {
                     EDSDKLib.EDSDK.EdsDeviceInfo deviceInfo;
                     error = EDSDKLib.EDSDK.EdsGetDeviceInfo(camera, out deviceInfo);
+                    if (error == EDSDKLib.EDSDK.EDS_ERR_OK)
+                    {
+                        cameraName = GetCameraName(deviceInfo.szDeviceDescription);
+                    }
                     if (camera == IntPtr.Zero)
                     {
                         error = EDSDKLib.EDSDK.EDS_ERR_DEVICE_NOT_FOUND;
@@ -77,7 +84,7 @@ namespace CameraControl
                     return false;
                 }
 
-                openedSession = new CameraSession(camera);
+                openedSession = new CameraSession(camera, cameraName);
                 camera = IntPtr.Zero;
                 error = openedSession.SubscribeToCameraEvents();
                 if (error != EDSDKLib.EDSDK.EDS_ERR_OK)
@@ -115,6 +122,13 @@ namespace CameraControl
             }
 
             return EDSDKLib.EDSDK.EdsCloseSession(camera);
+        }
+
+        private static string GetCameraName(string deviceDescription)
+        {
+            return string.IsNullOrWhiteSpace(deviceDescription)
+                ? "Canon camera"
+                : deviceDescription.Trim();
         }
 
         public void Dispose()
