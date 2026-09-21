@@ -26,12 +26,6 @@ namespace CameraControl
                     return;
                 }
 
-                if (!TryPrepareSubjectFolder(sessionBarcode))
-                {
-                    scanAnotherBarcode = true;
-                    continue;
-                }
-
                 scanAnotherBarcode = StartCameraSession(sessionBarcode);
             }
             while (scanAnotherBarcode);
@@ -94,23 +88,15 @@ namespace CameraControl
                                     return false;
                                 }
 
-                                while (true)
+                                using (BarcodeSessionForm barcodeForm = new BarcodeSessionForm())
                                 {
-                                    using (BarcodeSessionForm barcodeForm = new BarcodeSessionForm())
-                                    {
-                                        Application.Run(barcodeForm);
-                                        activeBarcode = barcodeForm.SessionBarcode;
-                                    }
+                                    Application.Run(barcodeForm);
+                                    activeBarcode = barcodeForm.SessionBarcode;
+                                }
 
-                                    if (string.IsNullOrWhiteSpace(activeBarcode))
-                                    {
-                                        return false;
-                                    }
-
-                                    if (TryPrepareSubjectFolder(activeBarcode))
-                                    {
-                                        break;
-                                    }
+                                if (string.IsNullOrWhiteSpace(activeBarcode))
+                                {
+                                    return false;
                                 }
 
                                 completedCaptureCount = 0;
@@ -143,37 +129,6 @@ namespace CameraControl
             }
             while (retryRequested);
 
-            return false;
-        }
-
-        private static bool TryPrepareSubjectFolder(string subjectId)
-        {
-            if (!CaptureStorage.SubjectFolderExists(subjectId))
-            {
-                return true;
-            }
-
-            DialogResult choice = MessageBox.Show(
-                "A folder already exists for subject ID \"" + subjectId + "\".\n\n" +
-                "Choose Yes to replace its existing JPG images, or No to return to barcode scanning without changing that folder.",
-                "Existing Subject Folder",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2);
-
-            if (choice != DialogResult.Yes)
-            {
-                return false;
-            }
-
-            string subjectFolder;
-            string errorMessage;
-            if (CaptureStorage.TryOverrideSubjectFolder(subjectId, out subjectFolder, out errorMessage))
-            {
-                return true;
-            }
-
-            MessageBox.Show(errorMessage, "Unable to Override Subject Folder", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return false;
         }
     }

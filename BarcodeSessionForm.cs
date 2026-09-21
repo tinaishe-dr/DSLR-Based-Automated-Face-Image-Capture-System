@@ -154,12 +154,55 @@ namespace CameraControl
                 return;
             }
 
+            if (!ConfirmSubjectFolderOverride(barcode))
+            {
+                return;
+            }
+
             SessionBarcode = barcode;
             _startButton.Enabled = false;
             _barcodeTextBox.Enabled = false;
             _statusLabel.Text = "Barcode scanned. Opening the camera session…";
             _statusLabel.ForeColor = Color.FromArgb(74, 222, 128);
             BeginInvoke(new MethodInvoker(Close));
+        }
+
+        private bool ConfirmSubjectFolderOverride(string barcode)
+        {
+            if (!CaptureStorage.SubjectFolderExists(barcode))
+            {
+                return true;
+            }
+
+            DialogResult choice = MessageBox.Show(
+                this,
+                "A folder already exists for subject ID \"" + barcode + "\".\n\n" +
+                "Choose Yes to replace its existing JPG images, or No to continue scanning without changing that folder.",
+                "Existing Subject Folder",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
+
+            if (choice != DialogResult.Yes)
+            {
+                _barcodeTextBox.Clear();
+                _statusLabel.Text = "Existing folder was not changed. Scan another barcode to start a session.";
+                _statusLabel.ForeColor = Color.FromArgb(251, 191, 36);
+                FocusBarcodeInput();
+                return false;
+            }
+
+            string subjectFolder;
+            string errorMessage;
+            if (CaptureStorage.TryOverrideSubjectFolder(barcode, out subjectFolder, out errorMessage))
+            {
+                return true;
+            }
+
+            _statusLabel.Text = errorMessage;
+            _statusLabel.ForeColor = Color.FromArgb(248, 113, 113);
+            FocusBarcodeInput();
+            return false;
         }
 
         private void FocusBarcodeInput()
