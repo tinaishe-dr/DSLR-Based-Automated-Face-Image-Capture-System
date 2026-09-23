@@ -10,3 +10,7 @@
 # Native Canon libraries are supplied by the locally installed EDSDK.
 EDSDK.dll
 EdsImage.dll
+
+# OFIQ runtime binaries and neural-network models are installed locally for
+# builds and deployment; they are not source-controlled in this repository.
+OFIQRuntime/

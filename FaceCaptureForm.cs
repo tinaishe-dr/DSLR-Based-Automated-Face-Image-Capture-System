@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace CameraControl
@@ -420,7 +421,7 @@ namespace CameraControl
                     break;
 
                 case CameraEvent.Type.DOWNLOAD_COMPLETE:
-                    CompleteCurrentCapture();
+                    BeginQualityReview();
                     break;
 
                 case CameraEvent.Type.SHUT_DOWN:
@@ -476,6 +477,94 @@ namespace CameraControl
             _changeStorageButton.Enabled = false;
             _retakePhotoButton.Enabled = CanRetakePhoto;
             SetStatus(text, color);
+        }
+
+        private void BeginQualityReview()
+        {
+            if (!_captureInProgress)
+            {
+                return;
+            }
+
+            _captureTimeoutTimer.Stop();
+            string downloadedImagePath = CaptureStorage.LastDownloadedPath;
+            if (string.IsNullOrWhiteSpace(downloadedImagePath))
+            {
+                FinishCapture("The photo was downloaded, but its temporary review file could not be found. Please retake it.", Color.FromArgb(248, 113, 113));
+                return;
+            }
+
+            SetStatus("Checking image quality before saving…", Color.FromArgb(191, 219, 254));
+
+            Task.Run(() => OfiqQualityService.Assess(downloadedImagePath)).ContinueWith(qualityTask =>
+            {
+                OfiqQualityResult qualityResult;
+                if (qualityTask.IsFaulted || qualityTask.IsCanceled)
+                {
+                    qualityResult = new OfiqQualityResult(
+                        false,
+                        "OFIQ could not finish checking this image.",
+                        -1,
+                        -1,
+                        null);
+                }
+                else
+                {
+                    qualityResult = qualityTask.Result;
+                }
+
+                if (IsDisposed || !IsHandleCreated)
+                {
+                    return;
+                }
+
+                try
+                {
+                    BeginInvoke(new Action(() => ShowQualityReview(qualityResult, downloadedImagePath)));
+                }
+                catch (InvalidOperationException)
+                {
+                    // The operator closed the session while OFIQ was checking.
+                }
+            });
+        }
+
+        private void ShowQualityReview(OfiqQualityResult qualityResult, string downloadedImagePath)
+        {
+            if (IsDisposed || _cameraDisconnected || !_captureInProgress)
+            {
+                return;
+            }
+
+            DialogResult selection;
+            using (OfiqQualityDialog dialog = new OfiqQualityDialog(qualityResult, downloadedImagePath))
+            {
+                selection = dialog.ShowDialog(this);
+            }
+
+            if (IsDisposed || _cameraDisconnected || !_captureInProgress)
+            {
+                return;
+            }
+
+            if (selection == DialogResult.OK)
+            {
+                try
+                {
+                    CaptureStorage.FinalizePendingCapture();
+                    CompleteCurrentCapture();
+                }
+                catch (Exception)
+                {
+                    CaptureStorage.DiscardPendingCapture();
+                    FinishCapture("The reviewed photo could not be saved to the subject folder. Check the storage location and retake it.", Color.FromArgb(248, 113, 113));
+                }
+
+                return;
+            }
+
+            CaptureStorage.DiscardPendingCapture();
+            FinishCapture("Photo was not saved. Reposition the subject and take the photo again.", Color.FromArgb(251, 191, 36));
         }
 
         private void CaptureTimeoutTimer_Tick(object sender, EventArgs e)
