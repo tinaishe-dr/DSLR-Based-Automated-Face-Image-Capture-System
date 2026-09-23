@@ -691,8 +691,8 @@ namespace CameraControl
             string promptType = HasRetakeSelection ? "Retake capture " : "Capture ";
 
             _voicePrompts.Speak(
-                promptType + (captureStep + 1) + " of " + CaptureSteps.Length + ". " +
-                CaptureSteps[captureStep] + ". " +
+                //promptType + (captureStep + 1) + " of " + CaptureSteps.Length + ". " +
+                //CaptureSteps[captureStep] + ". " +
                 CaptureInstructions[captureStep]);
         }
 
