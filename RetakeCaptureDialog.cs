@@ -27,7 +27,7 @@ namespace CameraControl
                 Dock = DockStyle.Top,
                 Height = 62,
                 Padding = new Padding(24, 10, 24, 6),
-                Text = "Select a completed capture to replace. The new photo will use the same filename.",
+                Text = "Select a completed capture to retake",
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = Color.FromArgb(226, 232, 240)
             };

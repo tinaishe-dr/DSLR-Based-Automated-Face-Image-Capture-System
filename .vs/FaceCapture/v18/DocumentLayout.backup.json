@@ -3,16 +3,27 @@
   "WorkspaceRootPath": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|c:\\users\\tttin\\documents\\github\\automated dslr face image capture\\dslr-based-automated-face-image-capture-system\\cameraunavailableform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|solutionrelative:cameraunavailableform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\facecaptureform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|solutionrelative:facecaptureform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|c:\\users\\tttin\\documents\\github\\automated dslr face image capture\\dslr-based-automated-face-image-capture-system\\barcodesessionform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|solutionrelative:barcodesessionform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|c:\\users\\tttin\\documents\\github\\automated dslr face image capture\\dslr-based-automated-face-image-capture-system\\facecaptureform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|solutionrelative:facecaptureform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{00000000-0000-0000-0000-000000000000}|\u003CSolution\u003E|FaceCapture||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\capturevoiceprompts.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|solutionrelative:capturevoiceprompts.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\retakecapturedialog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|solutionrelative:retakecapturedialog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\cameraunavailableform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|solutionrelative:cameraunavailableform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{5B7D96E7-9E1C-4E25-9E90-247C494613AA}|FaceCapture.csproj|C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\facecaptureform.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
@@ -34,32 +45,54 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "CameraUnavailableForm.cs",
-              "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\CameraUnavailableForm.cs",
-              "RelativeDocumentMoniker": "CameraUnavailableForm.cs",
-              "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\CameraUnavailableForm.cs*",
-              "RelativeToolTip": "CameraUnavailableForm.cs*",
-              "ViewState": "AgIAAGEAAAAAAAAAAAAkwHAAAAAOAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-16T22:43:05.883Z",
-              "EditorCaption": ""
+              "DocumentIndex": 2,
+              "Title": "FaceCapture",
+              "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\FaceCapture.csproj",
+              "RelativeDocumentMoniker": "FaceCapture.csproj",
+              "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\FaceCapture.csproj",
+              "RelativeToolTip": "FaceCapture.csproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-09-21T21:37:31.444Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
+              "Title": "CaptureVoicePrompts.cs",
+              "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\CaptureVoicePrompts.cs",
+              "RelativeDocumentMoniker": "CaptureVoicePrompts.cs",
+              "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\CaptureVoicePrompts.cs",
+              "RelativeToolTip": "CaptureVoicePrompts.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-21T18:29:11.303Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "CameraUnavailableForm.cs",
+              "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\CameraUnavailableForm.cs",
+              "RelativeDocumentMoniker": "CameraUnavailableForm.cs",
+              "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\CameraUnavailableForm.cs",
+              "RelativeToolTip": "CameraUnavailableForm.cs",
+              "ViewState": "AgIAAFsAAAAAAAAAAAAkwHAAAAAOAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-21T18:29:11.303Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
               "Title": "FaceCaptureForm.cs",
               "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\FaceCaptureForm.cs",
               "RelativeDocumentMoniker": "FaceCaptureForm.cs",
               "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\FaceCaptureForm.cs",
               "RelativeToolTip": "FaceCaptureForm.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAOcAAABMAAAAAAAAAA==",
+              "ViewState": "AgIAAKICAAAAAAAAAAAgwLYCAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-16T22:39:16.227Z",
+              "WhenOpened": "2026-09-21T18:29:11.303Z",
               "EditorCaption": ""
             },
             {
@@ -70,38 +103,49 @@
               "RelativeDocumentMoniker": "BarcodeSessionForm.cs",
               "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\BarcodeSessionForm.cs",
               "RelativeToolTip": "BarcodeSessionForm.cs",
-              "ViewState": "AgIAAIIAAAAAAAAAAADwv2kAAAAuAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGkAAAAuAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-16T22:33:15.979Z",
+              "WhenOpened": "2026-09-21T18:29:11.303Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 4,
+              "Title": "RetakeCaptureDialog.cs",
+              "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\RetakeCaptureDialog.cs",
+              "RelativeDocumentMoniker": "RetakeCaptureDialog.cs",
+              "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\RetakeCaptureDialog.cs",
+              "RelativeToolTip": "RetakeCaptureDialog.cs",
+              "ViewState": "AgIAABEAAAAAAAAAAAAgwB0AAAA8AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-21T18:32:02.148Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
               "Title": "BarcodeSessionForm.cs [Design]",
               "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\BarcodeSessionForm.cs",
               "RelativeDocumentMoniker": "BarcodeSessionForm.cs",
               "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\BarcodeSessionForm.cs [Design]",
               "RelativeToolTip": "BarcodeSessionForm.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-16T22:33:16.277Z",
-              "EditorCaption": " [Design]"
+              "WhenOpened": "2026-09-21T18:29:11.303Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 6,
               "Title": "FaceCaptureForm.cs [Design]",
               "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\FaceCaptureForm.cs",
               "RelativeDocumentMoniker": "FaceCaptureForm.cs",
               "ToolTip": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\FaceCaptureForm.cs [Design]",
               "RelativeToolTip": "FaceCaptureForm.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-16T22:33:16.281Z",
+              "WhenOpened": "2026-09-21T18:29:11.319Z",
               "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 8,
               "Title": "FaceCaptureProgram.cs",
               "DocumentMoniker": "C:\\Users\\tttin\\Documents\\GitHub\\Automated DSLR Face Image Capture\\DSLR-Based-Automated-Face-Image-Capture-System\\FaceCaptureProgram.cs",
               "RelativeDocumentMoniker": "FaceCaptureProgram.cs",
@@ -109,7 +153,7 @@
               "RelativeToolTip": "FaceCaptureProgram.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-16T22:33:16.287Z"
+              "WhenOpened": "2026-09-21T18:29:11.319Z"
             }
           ]
         }
