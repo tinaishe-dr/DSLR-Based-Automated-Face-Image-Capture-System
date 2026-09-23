@@ -15,6 +15,7 @@
     <SampleProjectRoot Condition="'$(SampleProjectRoot)' == ''">C:\Users\tttin\Documents\CLARKSON UNIVERSITY\FALL 2026\Capstone Project\EDSDK_v13.20.21_Windows\sample\CSharp\CameraControl\CameraControl</SampleProjectRoot>
     <CanonSdkRoot Condition="Exists('..\EDSDK_64\Dll\EDSDK.dll')">..</CanonSdkRoot>
     <CanonSdkRoot Condition="'$(CanonSdkRoot)' == ''">C:\Users\tttin\Documents\CLARKSON UNIVERSITY\FALL 2026\Capstone Project\EDSDK_v13.20.21_Windows</CanonSdkRoot>
+    <OfiqRuntimeRoot Condition="Exists('$(MSBuildProjectDirectory)\OFIQRuntime\OFIQSampleApp.exe')">$(MSBuildProjectDirectory)\OFIQRuntime</OfiqRuntimeRoot>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">
     <DebugSymbols>true</DebugSymbols>
@@ -63,6 +64,10 @@
     <Compile Include="CaptureStorage.cs" />
     <Compile Include="CaptureTransferGate.cs" />
     <Compile Include="CaptureVoicePrompts.cs" />
+    <Compile Include="OfiqQualityService.cs" />
+    <Compile Include="OfiqQualityDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="BarcodeSessionForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -84,5 +89,12 @@
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="CopyCanonNativeLibraries" AfterTargets="Build">
     <Copy SourceFiles="$(CanonSdkRoot)\EDSDK_64\Dll\EDSDK.dll;$(CanonSdkRoot)\EDSDK_64\Dll\EdsImage.dll" DestinationFolder="$(TargetDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <Target Name="CopyOfiqRuntime" AfterTargets="Build" Condition="'$(OfiqRuntimeRoot)' != ''">
+    <ItemGroup>
+      <OfiqRuntimeFiles Include="$(OfiqRuntimeRoot)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(OfiqRuntimeFiles)" DestinationFiles="@(OfiqRuntimeFiles-&gt;'$(TargetDir)OFIQ\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\OFIQConfig\ofiq_four_measures.jaxn" DestinationFolder="$(TargetDir)OFIQ\data" SkipUnchangedFiles="true" />
   </Target>
 </Project>

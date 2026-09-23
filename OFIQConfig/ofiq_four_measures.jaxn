@@ -1,0 +1,47 @@
+{
+  "config": {
+    "detector": "ssd",
+    "landmarks": "ADNet",
+    "measures": [
+      "HeadPose",
+      "EyesOpen",
+      "Luminance",
+      "DynamicRange"
+    ],
+    "params": {
+      "detector": {
+        "ssd": {
+          "model_path": "models/face_detection/ssd_facedetect.caffemodel",
+          "prototxt_path": "models/face_detection/ssd_facedetect.prototxt.txt",
+          "confidence_thr": 0.4,
+          "min_rel_face_size": 0.05,
+          "padding": 0.2
+        }
+      },
+      "landmarks": {
+        "ADNet": {
+          "model_path": "models/face_landmark_estimation/ADNet.onnx"
+        }
+      },
+      "measures": {
+        "EyesOpen": {
+          "Sigmoid": {
+            "h": 100,
+            "x0": 0.02,
+            "w": 0.01,
+            "round": true
+          }
+        },
+        "HeadPose": {
+          "model_path": "models/head_pose_estimation/mb1_120x120.onnx"
+        },
+        "FaceOcclusionSegmentation": {
+          "model_path": "models/face_occlusion_segmentation/face_occlusion_segmentation_ort.onnx"
+        },
+        "FaceParsing": {
+          "model_path": "models/face_parsing/bisenet_400.onnx"
+        }
+      }
+    }
+  }
+}

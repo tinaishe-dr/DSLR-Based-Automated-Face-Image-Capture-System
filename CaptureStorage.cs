@@ -15,6 +15,8 @@ namespace CameraControl
         private static string _pendingCaptureFileName = string.Empty;
         private static string _pendingCaptureFolder = string.Empty;
         private static bool _pendingReplaceExistingFile;
+        private static string _pendingFinalPath = string.Empty;
+        private static string _pendingTemporaryPath = string.Empty;
 
         internal static string DownloadFolder
         {
@@ -53,6 +55,9 @@ namespace CameraControl
                 _pendingCaptureFileName = fileName;
                 _pendingCaptureFolder = subjectFolder;
                 _pendingReplaceExistingFile = replaceExistingFile;
+                _pendingFinalPath = string.Empty;
+                _pendingTemporaryPath = string.Empty;
+                _lastDownloadedPath = string.Empty;
             }
 
             return fileName;
@@ -120,12 +125,19 @@ namespace CameraControl
 
         internal static void ClearPendingDestinationFileName()
         {
+            string temporaryPath;
+
             lock (SyncRoot)
             {
+                temporaryPath = _pendingTemporaryPath;
                 _pendingCaptureFileName = string.Empty;
                 _pendingCaptureFolder = string.Empty;
                 _pendingReplaceExistingFile = false;
+                _pendingFinalPath = string.Empty;
+                _pendingTemporaryPath = string.Empty;
             }
+
+            DeleteFileNoThrow(temporaryPath);
         }
 
         internal static string ReserveDestinationPath(string cameraFileName)
@@ -138,9 +150,6 @@ namespace CameraControl
                 fileName = _pendingCaptureFileName;
                 destinationFolder = _pendingCaptureFolder;
                 replaceExistingFile = _pendingReplaceExistingFile;
-                _pendingCaptureFileName = string.Empty;
-                _pendingCaptureFolder = string.Empty;
-                _pendingReplaceExistingFile = false;
             }
 
             if (string.IsNullOrWhiteSpace(destinationFolder))
@@ -175,7 +184,72 @@ namespace CameraControl
                 suffix++;
             }
 
-            return candidate;
+            string temporaryPath = Path.Combine(
+                destinationFolder,
+                "." + Path.GetFileNameWithoutExtension(candidate) + "." + Guid.NewGuid().ToString("N") + ".pending" + extension);
+
+            lock (SyncRoot)
+            {
+                _pendingCaptureFileName = string.Empty;
+                _pendingCaptureFolder = destinationFolder;
+                _pendingReplaceExistingFile = replaceExistingFile;
+                _pendingFinalPath = candidate;
+                _pendingTemporaryPath = temporaryPath;
+            }
+
+            return temporaryPath;
+        }
+
+        // Canon transfers into a hidden staging file. The file only receives its
+        // final subject/view name after the operator has reviewed OFIQ results.
+        internal static string FinalizePendingCapture()
+        {
+            string temporaryPath;
+            string finalPath;
+
+            lock (SyncRoot)
+            {
+                temporaryPath = _pendingTemporaryPath;
+                finalPath = _pendingFinalPath;
+            }
+
+            if (string.IsNullOrWhiteSpace(temporaryPath) || string.IsNullOrWhiteSpace(finalPath))
+            {
+                throw new InvalidOperationException("No downloaded image is waiting to be saved.");
+            }
+
+            if (!File.Exists(temporaryPath))
+            {
+                throw new FileNotFoundException("The downloaded image is no longer available.", temporaryPath);
+            }
+
+            if (File.Exists(finalPath))
+            {
+                File.Replace(temporaryPath, finalPath, null);
+            }
+            else
+            {
+                File.Move(temporaryPath, finalPath);
+            }
+
+            SetHiddenAttributeNoThrow(finalPath, false);
+
+            lock (SyncRoot)
+            {
+                _lastDownloadedPath = finalPath;
+                _pendingCaptureFileName = string.Empty;
+                _pendingCaptureFolder = string.Empty;
+                _pendingReplaceExistingFile = false;
+                _pendingFinalPath = string.Empty;
+                _pendingTemporaryPath = string.Empty;
+            }
+
+            return finalPath;
+        }
+
+        internal static void DiscardPendingCapture()
+        {
+            ClearPendingDestinationFileName();
         }
 
         internal static bool TrySetDownloadFolder(string folder, out string configuredFolder, out string errorMessage)
@@ -219,6 +293,8 @@ namespace CameraControl
             {
                 _lastDownloadedPath = path ?? string.Empty;
             }
+
+            SetHiddenAttributeNoThrow(path, true);
         }
 
         private static string DefaultDownloadFolder
@@ -284,6 +360,45 @@ namespace CameraControl
                 {
                     File.Delete(probePath);
                 }
+            }
+        }
+
+        private static void DeleteFileNoThrow(string path)
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            catch (Exception)
+            {
+                // A camera or quality-check process can briefly retain the
+                // staging file. It is hidden and will not be treated as a
+                // completed capture.
+            }
+        }
+
+        private static void SetHiddenAttributeNoThrow(string path, bool hidden)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+                {
+                    return;
+                }
+
+                FileAttributes attributes = File.GetAttributes(path);
+                attributes = hidden
+                    ? attributes | FileAttributes.Hidden
+                    : attributes & ~FileAttributes.Hidden;
+                File.SetAttributes(path, attributes);
+            }
+            catch (Exception)
+            {
+                // The review flow still works if the file system does not
+                // support the hidden attribute.
             }
         }
 
