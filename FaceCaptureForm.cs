@@ -75,6 +75,7 @@ namespace CameraControl
         private readonly Timer _captureTimeoutTimer = new Timer { Interval = 10000 };
         private readonly Timer _connectionCheckTimer = new Timer { Interval = 2000 };
         private readonly CaptureVoicePrompts _voicePrompts = new CaptureVoicePrompts();
+        private OfiqQualityDialog _qualityReviewDialog;
         private bool _captureInProgress;
         private bool _cameraDisconnected;
         private bool _controllerStoppedForDisconnect;
@@ -391,7 +392,7 @@ namespace CameraControl
             switch (e.GetEventType())
             {
                 case CameraEvent.Type.DEVICE_BUSY:
-                    if (_captureInProgress)
+                    if (_captureInProgress && _qualityReviewDialog == null)
                     {
                         FinishCapture("The camera is busy. Please try the capture again.", Color.FromArgb(251, 191, 36));
                     }
@@ -403,7 +404,7 @@ namespace CameraControl
                     {
                         MarkCameraDisconnected(false);
                     }
-                    else if (_captureInProgress)
+                    else if (_captureInProgress && _qualityReviewDialog == null)
                     {
                         CaptureTransferGate.CancelPendingCapture();
                         FinishCapture("The photo could not be downloaded to this PC. Check the camera connection and storage folder, then retry.", Color.FromArgb(248, 113, 113));
@@ -539,7 +540,18 @@ namespace CameraControl
             DialogResult selection;
             using (OfiqQualityDialog dialog = new OfiqQualityDialog(qualityResult, downloadedImagePath))
             {
-                selection = dialog.ShowDialog(this);
+                _qualityReviewDialog = dialog;
+                try
+                {
+                    selection = dialog.ShowDialog(this);
+                }
+                finally
+                {
+                    if (ReferenceEquals(_qualityReviewDialog, dialog))
+                    {
+                        _qualityReviewDialog = null;
+                    }
+                }
             }
 
             if (IsDisposed || _cameraDisconnected || !_captureInProgress)
@@ -587,7 +599,10 @@ namespace CameraControl
 
         private void ConnectionCheckTimer_Tick(object sender, EventArgs e)
         {
-            if (_cameraDisconnected || _captureInProgress)
+            // The camera transfer itself must not be interrupted. Once the
+            // quality-review window is open, keep polling so a powered-off or
+            // unplugged camera immediately returns the operator to reconnect.
+            if (_cameraDisconnected || (_captureInProgress && _qualityReviewDialog == null))
             {
                 return;
             }
@@ -653,6 +668,7 @@ namespace CameraControl
             if (_cameraDisconnected)
             {
                 _controllerStoppedForDisconnect = _controllerStoppedForDisconnect || controllerStopped;
+                CloseQualityReviewForCameraDisconnect();
                 return;
             }
 
@@ -672,6 +688,17 @@ namespace CameraControl
             _reconnectCameraButton.Visible = true;
             _reconnectCameraButton.Enabled = true;
             SetStatus("Camera disconnected. Turn it on or reconnect USB, then select Reconnect Camera.", Color.FromArgb(248, 113, 113));
+            CloseQualityReviewForCameraDisconnect();
+        }
+
+        private void CloseQualityReviewForCameraDisconnect()
+        {
+            if (_qualityReviewDialog == null || _qualityReviewDialog.IsDisposed)
+            {
+                return;
+            }
+
+            _qualityReviewDialog.CloseForCameraDisconnect();
         }
 
         private static bool IsCameraConnectionError(uint error)

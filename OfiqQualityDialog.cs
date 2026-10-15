@@ -34,6 +34,20 @@ namespace CameraControl
             };
         }
 
+        // A camera disconnect invalidates the temporary review image. Closing
+        // this modal window returns the operator to the live capture screen,
+        // where the reconnect action is available.
+        internal void CloseForCameraDisconnect()
+        {
+            if (IsDisposed || Disposing)
+            {
+                return;
+            }
+
+            DialogResult = DialogResult.Cancel;
+            Close();
+        }
+
         private void BuildLayout(OfiqQualityResult qualityResult)
         {
             Label title = new Label
