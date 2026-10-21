@@ -66,7 +66,7 @@ namespace CameraControl
             {
                 Dock = DockStyle.Top,
                 Height = 78,
-                Text = "The barcode was accepted, but the Camera is not ready yet. Turn it on and connect it by USB before trying again.",
+                Text = "Subject ID was accepted, but the Camera is not ready yet. Turn it on and connect it by USB before trying again.",
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = new Font("Segoe UI", 10.5F),
                 ForeColor = Color.FromArgb(203, 213, 225)
