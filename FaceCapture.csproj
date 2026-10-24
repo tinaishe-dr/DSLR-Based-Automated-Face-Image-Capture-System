@@ -95,6 +95,6 @@
       <OfiqRuntimeFiles Include="$(OfiqRuntimeRoot)\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(OfiqRuntimeFiles)" DestinationFiles="@(OfiqRuntimeFiles-&gt;'$(TargetDir)OFIQ\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\OFIQConfig\ofiq_four_measures.jaxn" DestinationFolder="$(TargetDir)OFIQ\data" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\OFIQConfig\ofiq_four_measures.jaxn;$(MSBuildProjectDirectory)\OFIQConfig\ofiq_profile_measures.jaxn" DestinationFolder="$(TargetDir)OFIQ\data" SkipUnchangedFiles="true" />
   </Target>
 </Project>
