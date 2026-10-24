@@ -213,7 +213,7 @@ namespace CameraControl
             string assessment = result.AssessmentMilliseconds >= 0
                 ? "OFIQ assessment: " + result.AssessmentMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms"
                 : "OFIQ assessment time was not reported";
-            return assessment + "  •  Total review check: " + result.TotalMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms\r\nReview the four requested measures before you save this image to the subject folder.";
+            return assessment + "  •  Total review check: " + result.TotalMilliseconds.ToString(CultureInfo.InvariantCulture) + " ms\r\nReview the selected quality measures before you save this image to the subject folder.";
         }
 
         private static string FormatNativeValue(OfiqMetric metric)

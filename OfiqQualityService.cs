@@ -50,7 +50,7 @@ namespace CameraControl
     {
         private const int ProcessTimeoutMilliseconds = 120000;
 
-        internal static OfiqQualityResult Assess(string imagePath)
+        internal static OfiqQualityResult Assess(string imagePath, bool includeEyeOpenness)
         {
             Stopwatch timer = Stopwatch.StartNew();
 
@@ -62,7 +62,10 @@ namespace CameraControl
             string applicationDirectory = Path.GetDirectoryName(typeof(OfiqQualityService).Assembly.Location);
             string runtimeDirectory = Path.Combine(applicationDirectory, "OFIQ");
             string executablePath = Path.Combine(runtimeDirectory, "OFIQSampleApp.exe");
-            string configurationPath = Path.Combine(runtimeDirectory, "data", "ofiq_four_measures.jaxn");
+            string configurationFileName = includeEyeOpenness
+                ? "ofiq_four_measures.jaxn"
+                : "ofiq_profile_measures.jaxn";
+            string configurationPath = Path.Combine(runtimeDirectory, "data", configurationFileName);
 
             if (!File.Exists(executablePath) || !File.Exists(configurationPath))
             {
@@ -108,7 +111,7 @@ namespace CameraControl
                     }
 
                     OfiqQualityResult parsedResult;
-                    if (!TryParseOutput(standardOutput, timer.ElapsedMilliseconds, out parsedResult))
+                    if (!TryParseOutput(standardOutput, timer.ElapsedMilliseconds, includeEyeOpenness, out parsedResult))
                     {
                         return Unavailable("OFIQ did not return the expected quality values for this image.", timer);
                     }
@@ -122,7 +125,7 @@ namespace CameraControl
             }
         }
 
-        private static bool TryParseOutput(string output, long totalMilliseconds, out OfiqQualityResult result)
+        private static bool TryParseOutput(string output, long totalMilliseconds, bool includeEyeOpenness, out OfiqQualityResult result)
         {
             result = null;
 
@@ -158,13 +161,26 @@ namespace CameraControl
                 resultValues[headers[index]] = values[index];
             }
 
-            OfiqMetric[] metrics =
+            OfiqMetric[] metrics;
+            if (includeEyeOpenness)
             {
-                CreateMetric("HeadPosePitch", "HeadPosePitch", resultValues),
-                CreateMetric("EyeOpenness", "EyesOpen", resultValues),
-                CreateMetric("LuminanceMean", "LuminanceMean", resultValues),
-                CreateMetric("DynamicRange", "DynamicRange", resultValues)
-            };
+                metrics = new[]
+                {
+                    CreateMetric("HeadPosePitch", "HeadPosePitch", resultValues),
+                    CreateMetric("EyeOpenness", "EyesOpen", resultValues),
+                    CreateMetric("LuminanceMean", "LuminanceMean", resultValues),
+                    CreateMetric("DynamicRange", "DynamicRange", resultValues)
+                };
+            }
+            else
+            {
+                metrics = new[]
+                {
+                    CreateMetric("HeadPosePitch", "HeadPosePitch", resultValues),
+                    CreateMetric("LuminanceMean", "LuminanceMean", resultValues),
+                    CreateMetric("DynamicRange", "DynamicRange", resultValues)
+                };
+            }
 
             int assessmentMilliseconds;
             if (!TryReadWholeNumber(resultValues, "assessment_time_in_ms", out assessmentMilliseconds))

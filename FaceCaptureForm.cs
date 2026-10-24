@@ -497,7 +497,13 @@ namespace CameraControl
 
             SetStatus("Checking image quality before saving…", Color.FromArgb(191, 219, 254));
 
-            Task.Run(() => OfiqQualityService.Assess(downloadedImagePath)).ContinueWith(qualityTask =>
+            int captureStep = CurrentCaptureStepIndex;
+            bool includeEyeOpenness = string.Equals(
+                CaptureFileViews[captureStep],
+                "Front",
+                StringComparison.OrdinalIgnoreCase);
+
+            Task.Run(() => OfiqQualityService.Assess(downloadedImagePath, includeEyeOpenness)).ContinueWith(qualityTask =>
             {
                 OfiqQualityResult qualityResult;
                 if (qualityTask.IsFaulted || qualityTask.IsCanceled)

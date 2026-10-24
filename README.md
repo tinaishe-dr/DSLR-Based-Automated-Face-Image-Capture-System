@@ -26,16 +26,16 @@ After at least one capture, **Retake Photo** lets the operator select any comple
 
 ## OFIQ quality review
 
-Before an image receives its final session filename, Face Capture transfers it to a temporary hidden file and displays an **Image Quality Review**. The operator sees the captured image plus these four OFIQ measures:
+Before an image receives its final session filename, Face Capture transfers it to a temporary hidden file and displays an **Image Quality Review**. For a **Frontal View**, the operator sees the captured image plus these four OFIQ measures:
 
 - `HeadPosePitch`
 - `EyeOpenness` (OFIQ reports this as `EyesOpen`)
 - `LuminanceMean`
 - `DynamicRange`
 
-For each measure, the review shows the OFIQ value and its 0–100 quality score. It also shows the time OFIQ spent assessing the photo and the total review-check time. The operator can choose **Save Photo** to finalize the image or **Retake Photo** to discard the temporary image and repeat the same required view. No automatic quality threshold is applied in this phase.
+For a **Left Profile** or **Right Profile**, EyeOpenness is not assessed or shown; the review contains HeadPosePitch, LuminanceMean, and DynamicRange only. For each selected measure, the review shows the OFIQ value and its 0–100 quality score. It also shows the time OFIQ spent assessing the photo and the total review-check time. The operator can choose **Save Photo** to finalize the image or **Retake Photo** to discard the temporary image and repeat the same required view. No automatic quality threshold is applied in this phase.
 
-The OFIQ runtime and its model files are deliberately excluded from Git because they are large deployment dependencies. A development build copies a locally installed `OFIQRuntime` directory into `bin\Release\OFIQ`. That output folder, including `OFIQSampleApp.exe`, its DLLs, `data\ofiq_four_measures.jaxn`, and the required model files, must be included in the installer alongside `FaceCapture.exe`.
+The OFIQ runtime and its model files are deliberately excluded from Git because they are large deployment dependencies. A development build copies a locally installed `OFIQRuntime` directory into `bin\Release\OFIQ`. That output folder, including `OFIQSampleApp.exe`, its DLLs, both OFIQ configuration files, and the required model files, must be included in the installer alongside `FaceCapture.exe`.
 
 ## Storage folder
 
